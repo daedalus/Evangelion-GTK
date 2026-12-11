@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<defs>
+<pattern id="sl" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#f08724" opacity=".08"/></pattern>
+<pattern id="hz" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="8" fill="#f08724"/></pattern>
+<pattern id="hza" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="8" fill="#e31c18"/></pattern>
+</defs>
+<polygon points="4,8 52,8 60,16 60,52 4,52" fill="#0b0607"/><polygon points="4,8 52,8 60,16 60,52 4,52" fill="url(#sl)"/><polygon points="4,8 52,8 60,16 60,52 4,52" fill="none" stroke="#f08724" stroke-width="2"/><rect x="12" y="14" width="40" height="32" fill="#060405" stroke="#f08724" stroke-width="1" stroke-opacity=".5"/><g fill="none" stroke="#5ee39b" stroke-width="2" stroke-linecap="square"><polyline points="16,38 26,24 34,34 46,20"/></g><rect x="8" y="30" width="2" height="6" fill="#f08724" stroke="none"/>
+</svg>

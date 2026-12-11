@@ -7,6 +7,6 @@ Encoding=UTF-8
 [X-GNOME-Metatheme]
 GtkTheme=Evangelion
 MetacityTheme=Evangelion
-IconTheme=Adwaita
+IconTheme=Evangelion
 CursorTheme=Adwaita
 ButtonLayout=:minimize,maximize,close
