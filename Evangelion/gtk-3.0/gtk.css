@@ -582,10 +582,10 @@ menu menuitem:hover, .menu menuitem:hover {
 }
 menu menuitem:disabled { color: @eu_dim; }
 menu menuitem accelerator { color: @eu_muted; font-family: "Share Tech Mono", monospace; }
-menu menuitem:hover accelerator { color: alpha(@eu_accent_ink, 0.7); }
+menu menuitem:hover > accelerator, menu menuitem:hover > box > accelerator { color: alpha(@eu_accent_ink, 0.7); }
 menu separator { margin: 4px 0; background-color: @eu_border_soft; }
 menu menuitem check, menu menuitem radio { border-color: @eu_border; }
-menu menuitem:hover check, menu menuitem:hover radio { border-color: @eu_accent_ink; }
+menu menuitem:hover > check, menu menuitem:hover > radio { border-color: @eu_accent_ink; }
 
 popover, popover.background {
   padding: 4px;
@@ -745,10 +745,10 @@ PanelToplevel menubar > menuitem, PanelWidget menubar > menuitem, PanelApplet me
   font-weight: 600;
   letter-spacing: 1px;
 }
-.mate-panel-menu-bar menubar > menuitem label, .mate-panel-menu-bar > menuitem label,
-PanelToplevel menubar > menuitem label, PanelWidget menubar > menuitem label,
-PanelApplet menubar > menuitem label,
-PanelToplevel menubar > menuitem:backdrop, PanelToplevel menubar > menuitem:backdrop label {
+.mate-panel-menu-bar menubar > menuitem > label, .mate-panel-menu-bar > menuitem > label,
+PanelToplevel menubar > menuitem > label, PanelWidget menubar > menuitem > label,
+PanelApplet menubar > menuitem > label, PanelToplevel menubar > menuitem > box > label,
+PanelToplevel menubar > menuitem:backdrop, PanelToplevel menubar > menuitem:backdrop > label {
   color: @eu_accent;
 }
 .mate-panel-menu-bar menubar > menuitem:hover, .mate-panel-menu-bar > menuitem:hover,
@@ -758,9 +758,26 @@ PanelApplet menubar > menuitem:hover {
   color: @eu_accent_ink;
   box-shadow: none;
 }
-.mate-panel-menu-bar menubar > menuitem:hover label, .mate-panel-menu-bar > menuitem:hover label,
-PanelToplevel menubar > menuitem:hover label, PanelWidget menubar > menuitem:hover label,
-PanelApplet menubar > menuitem:hover label { color: @eu_accent_ink; }
+.mate-panel-menu-bar menubar > menuitem:hover > label, .mate-panel-menu-bar > menuitem:hover > label,
+PanelToplevel menubar > menuitem:hover > label, PanelWidget menubar > menuitem:hover > label,
+PanelApplet menubar > menuitem:hover > label,
+PanelToplevel menubar > menuitem:hover > box > label { color: @eu_accent_ink; }
+
+/* The open dropdown sits under the highlighted menu bar item in the CSS tree, so give its
+ * items their own colors instead of inheriting the bar item's dark-on-amber hover text. */
+.mate-panel-menu-bar menu menuitem, .mate-panel-menu-bar menu menuitem label,
+PanelToplevel menu menuitem, PanelToplevel menu menuitem label,
+PanelWidget menu menuitem, PanelWidget menu menuitem label,
+PanelApplet menu menuitem, PanelApplet menu menuitem label { color: @eu_ink; }
+.mate-panel-menu-bar menu menuitem:hover, .mate-panel-menu-bar menu menuitem:hover > label,
+.mate-panel-menu-bar menu menuitem:hover > box > label,
+PanelToplevel menu menuitem:hover, PanelToplevel menu menuitem:hover > label, PanelToplevel menu menuitem:hover > box > label,
+PanelWidget menu menuitem:hover, PanelWidget menu menuitem:hover > label, PanelWidget menu menuitem:hover > box > label,
+PanelApplet menu menuitem:hover, PanelApplet menu menuitem:hover > label, PanelApplet menu menuitem:hover > box > label {
+  color: @eu_accent_ink;
+}
+.mate-panel-menu-bar menu menuitem:disabled label, PanelToplevel menu menuitem:disabled label,
+PanelWidget menu menuitem:disabled label, PanelApplet menu menuitem:disabled label { color: @eu_dim; }
 
 /* applet buttons (launchers, show desktop, clock, window list, …) */
 PanelToplevel button, PanelApplet button, #PanelApplet button,
