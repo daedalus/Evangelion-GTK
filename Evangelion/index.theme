@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Evangelion
+Comment=Amber-on-black NERV terminal theme for GTK 3/4, Cinnamon and Metacity/Muffin
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Evangelion
+MetacityTheme=Evangelion
+IconTheme=Adwaita
+CursorTheme=Adwaita
+ButtonLayout=:minimize,maximize,close

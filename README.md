@@ -1,0 +1,81 @@
+# Evangelion — GTK / Cinnamon / GNOME theme
+
+An amber-on-black terminal theme for GNOME and Cinnamon.
+
+> **Source:** this theme is based on the [Evangelion UI kit](https://www.ff.bio/ui/evangelion) by
+> [ff.bio](https://www.ff.bio). The colors are its **Original** theme tokens, taken from the kit's
+> [theming docs](https://www.ff.bio/ui/evangelion/docs/theming), and the fonts follow its choices.
+
+| token | value | used for |
+|---|---|---|
+| bg | `#060405` | windows, panels, headerbars |
+| surface / surface-2 | `#0b0607` / `#12090a` | views, entries, menus, cards |
+| accent | `#f08724` | text accents, borders, selection, active fills |
+| ink / muted | `#f4e8dc` / `rgba(244,232,220,.62)` | body text |
+| alert / alert-lift | `#e31c18` / `#4a0700` | destructive actions, close hover, errors |
+| mint | `#5ee39b` | switches that are on, success, "nominal" states |
+| border / border-soft | amber at 50 % / 24 % | hairlines |
+
+The design has square corners everywhere, 1 px amber hairlines, CRT scanlines in the titlebars, a glow
+on hover and focus, segmented progress bars, hazard stripes on destructive buttons when you hover them,
+and square radio buttons.
+
+![preview](preview.png)
+
+## What's included
+
+```
+Evangelion/
+├── index.theme
+├── gtk-3.0/      gtk.css (Evangelion layer) + _base.css (generated, recolored Adwaita-dark)
+├── gtk-4.0/      libadwaita named-color overrides + extra styling
+├── cinnamon/     cinnamon.css: panel, menu, applets, calendar, notifications, alt-tab, expo, OSD, desklets
+├── gnome-shell/  gnome-shell.css: overrides on top of the stock shell theme (needs the User Themes extension)
+└── metacity-1/   metacity-theme-3.xml: server-side window frames for Cinnamon (Muffin) and Metacity
+```
+
+## Install
+
+```bash
+./install.sh --fonts --apply
+```
+
+* `--fonts` downloads Barlow Condensed, League Gothic and Share Tech Mono (all OFL) from the google/fonts
+  repository into `~/.local/share/fonts/evangelion`. Without these fonts the theme falls back to your
+  system fonts. It still works, but it looks less like the kit.
+* `--apply` sets the theme with `gsettings` for Cinnamon and/or GNOME.
+* `--system` installs to `/usr/share/themes` instead of `~/.themes`.
+* `--uninstall` removes the theme and restores any `~/.config/gtk-4.0/gtk.css` that the installer backed up.
+
+To set the theme by hand:
+
+* **Cinnamon:** open *System Settings → Themes* and set Applications, Window borders and Desktop to **Evangelion**.
+* **GNOME:** in *GNOME Tweaks*, set Legacy Applications to **Evangelion**. Then set Shell to **Evangelion**,
+  which needs the *User Themes* extension.
+
+GTK 4 and libadwaita apps ignore GTK themes, so the installer copies `gtk-4.0/gtk.css` into
+`~/.config/gtk-4.0/`. That is the only supported way to restyle them.
+
+## Rebuilding the GTK 3 base
+
+`gtk-3.0/_base.css` is generated from the Adwaita-dark stylesheet built into your copy of libgtk-3. Every
+color is remapped onto the palette and every radius is set to 0. To rebuild it against your GTK version:
+
+```bash
+python3 build/recolor.py /usr/lib/x86_64-linux-gnu/libgtk-3.so.0 > Evangelion/gtk-3.0/_base.css
+```
+
+All hand-written styling is in `gtk-3.0/gtk.css`, which is the file to edit.
+
+## Credits
+
+* **Design source:** [Evangelion UI](https://www.ff.bio/ui/evangelion) by [ff.bio](https://www.ff.bio).
+  The palette and type choices come from that kit. This theme is an independent port and is not
+  affiliated with ff.bio or with the *Neon Genesis Evangelion* franchise.
+* Fonts: Barlow Condensed, League Gothic and Share Tech Mono (SIL Open Font License). They are
+  downloaded on request and not bundled.
+
+## License
+
+[MIT](LICENSE), with one exception: `Evangelion/gtk-3.0/_base.css` is generated from GTK's Adwaita
+theme and stays under LGPL-2.1-or-later.

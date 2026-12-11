@@ -1,0 +1,716 @@
+/* ==========================================================================
+ * EVANGELION — GTK 3 theme
+ * Palette from the "Original" token set of the Evangelion UI kit
+ * (ff.bio/ui/evangelion): amber terminal on near-black, vermilion alerts.
+ * Layered on _base.css (Adwaita-dark recolored by build/recolor.py) so every
+ * widget has a sane base, then re-skinned: square corners, amber hairlines,
+ * condensed telop type, mono readouts, halation glow on focus/active.
+ * ========================================================================== */
+
+@import url("_base.css");
+
+/* ---------- tokens ---------- */
+@define-color eu_bg          #060405;
+@define-color eu_surface     #0b0607;
+@define-color eu_surface_2   #12090a;
+@define-color eu_surface_3   #1b0e0c;
+@define-color eu_accent      #f08724;
+@define-color eu_accent_hi   #ffa54d;
+@define-color eu_accent_ink  #060405;
+@define-color eu_border      rgba(240, 135, 36, 0.50);
+@define-color eu_border_soft rgba(240, 135, 36, 0.24);
+@define-color eu_ink         #f4e8dc;
+@define-color eu_muted       rgba(244, 232, 220, 0.62);
+@define-color eu_dim         rgba(244, 232, 220, 0.32);
+@define-color eu_mint        #5ee39b;
+@define-color eu_alert       #e31c18;
+@define-color eu_alert_lift  #4a0700;
+@define-color eu_blue        #4c96ff;
+
+/* names other apps / libraries look up */
+@define-color theme_bg_color                 @eu_bg;
+@define-color theme_fg_color                 @eu_ink;
+@define-color theme_base_color               @eu_surface;
+@define-color theme_text_color               @eu_ink;
+@define-color theme_selected_bg_color        @eu_accent;
+@define-color theme_selected_fg_color        @eu_accent_ink;
+@define-color insensitive_bg_color           @eu_surface;
+@define-color insensitive_fg_color           @eu_dim;
+@define-color insensitive_base_color         @eu_bg;
+@define-color theme_unfocused_bg_color       @eu_bg;
+@define-color theme_unfocused_fg_color       @eu_muted;
+@define-color theme_unfocused_base_color     @eu_surface;
+@define-color theme_unfocused_text_color     @eu_muted;
+@define-color theme_unfocused_selected_bg_color @eu_accent;
+@define-color theme_unfocused_selected_fg_color @eu_accent_ink;
+@define-color borders                        @eu_border_soft;
+@define-color unfocused_borders              @eu_border_soft;
+@define-color warning_color                  @eu_accent;
+@define-color error_color                    @eu_alert;
+@define-color success_color                  @eu_mint;
+@define-color fg_color                       @eu_ink;
+@define-color bg_color                       @eu_bg;
+@define-color base_color                     @eu_surface;
+@define-color text_color                     @eu_ink;
+@define-color selected_bg_color              @eu_accent;
+@define-color selected_fg_color              @eu_accent_ink;
+@define-color wm_title                       @eu_accent;
+@define-color wm_unfocused_title             @eu_muted;
+@define-color wm_bg                          @eu_bg;
+@define-color wm_border                      @eu_border;
+@define-color content_view_bg                @eu_surface;
+@define-color placeholder_text_color         @eu_dim;
+
+/* ---------- global ---------- */
+* {
+  outline-color: alpha(@eu_accent, 0.6);
+  outline-style: dashed;
+  outline-offset: -3px;
+  outline-width: 1px;
+  -gtk-outline-radius: 0;
+  caret-color: @eu_accent;
+  -gtk-secondary-caret-color: @eu_alert;
+}
+
+window, .background {
+  background-color: @eu_bg;
+  color: @eu_ink;
+  font-family: "Barlow Condensed", "Barlow Semi Condensed", "Roboto Condensed",
+               "Archivo Narrow", "Liberation Sans Narrow", "Cantarell", sans-serif;
+}
+
+*:disabled { color: @eu_dim; }
+
+*:selected, selection,
+*:selected:focus {
+  background-color: @eu_accent;
+  color: @eu_accent_ink;
+}
+
+.view, textview text, iconview, treeview.view, .content-view {
+  background-color: @eu_surface;
+  color: @eu_ink;
+}
+.view:selected, treeview.view:selected, iconview:selected,
+.view:selected:focus, treeview.view:selected:focus {
+  background-color: @eu_accent;
+  color: @eu_accent_ink;
+}
+.view:hover:not(:selected) { background-color: alpha(@eu_accent, 0.06); }
+
+textview text, .view text, iconview text { background-color: @eu_surface; color: @eu_ink; }
+textview border { background-color: @eu_bg; }
+
+*:link, button:link, button:visited, button:link > label, button:visited > label { color: @eu_accent; }
+*:link:hover, button:link:hover > label, button:visited:hover > label { color: @eu_accent_hi; }
+*:link:visited, button:visited > label:visited { color: shade(@eu_accent, 0.8); }
+
+label.dim-label, .dim-label { color: @eu_muted; opacity: 1; }
+label:disabled { color: @eu_dim; }
+
+/* "readout" faces: numbers, monospace, terminals */
+.monospace, textview.monospace, .terminal, vte-terminal,
+spinbutton entry, levelbar, .readout {
+  font-family: "Share Tech Mono", "JetBrains Mono", "DejaVu Sans Mono", monospace;
+}
+
+/* ---------- headerbar / titlebar ---------- */
+headerbar, .titlebar:not(headerbar) {
+  min-height: 40px;
+  padding: 0 8px;
+  border: none;
+  border-bottom: 1px solid @eu_border;
+  border-radius: 0;
+  box-shadow: inset 0 -2px alpha(@eu_accent, 0.08);
+  background-color: @eu_bg;
+  /* CRT scanlines */
+  background-image: repeating-linear-gradient(to bottom,
+                      alpha(@eu_accent, 0.045) 0px, alpha(@eu_accent, 0.045) 1px,
+                      transparent 1px, transparent 3px);
+  color: @eu_accent;
+}
+headerbar:backdrop, .titlebar:backdrop {
+  background-image: none;
+  border-bottom-color: @eu_border_soft;
+  box-shadow: none;
+  color: @eu_muted;
+}
+.maximized headerbar, .tiled headerbar, .maximized .titlebar, .tiled .titlebar { border-radius: 0; }
+window.csd decoration, window.ssd decoration, decoration {
+  border-radius: 0;
+  box-shadow: 0 0 0 1px @eu_border, 0 8px 24px rgba(0,0,0,0.7), 0 0 12px rgba(240,135,36,0.18);
+}
+decoration:backdrop {
+  box-shadow: 0 0 0 1px @eu_border_soft, 0 4px 12px rgba(0,0,0,0.6);
+}
+window.csd, window.csd > .titlebar { border-radius: 0; }
+
+headerbar .title, .titlebar .title {
+  font-family: "League Gothic", "Barlow Condensed", "Oswald", sans-serif;
+  font-size: 15pt;
+  font-weight: 400;
+  letter-spacing: 3px;
+  color: @eu_accent;
+  text-shadow: 0 0 8px alpha(@eu_accent, 0.45);
+}
+headerbar .title:backdrop { color: @eu_muted; text-shadow: none; }
+headerbar .subtitle, .titlebar .subtitle {
+  font-family: "Share Tech Mono", monospace;
+  font-size: 8pt;
+  letter-spacing: 2px;
+  color: @eu_muted;
+}
+
+headerbar button, .titlebar button { min-height: 26px; }
+
+/* window controls */
+headerbar button.titlebutton, .titlebar button.titlebutton {
+  min-width: 22px; min-height: 22px;
+  padding: 2px;
+  margin: 0 1px;
+  border: 1px solid @eu_border_soft;
+  border-radius: 0;
+  background: transparent;
+  color: @eu_accent;
+  box-shadow: none;
+}
+headerbar button.titlebutton:hover { border-color: @eu_accent; background-color: alpha(@eu_accent, 0.15); }
+headerbar button.titlebutton.close:hover,
+.titlebar button.titlebutton.close:hover {
+  background-color: @eu_alert;
+  border-color: @eu_alert;
+  color: @eu_ink;
+  box-shadow: 0 0 14px rgba(227, 28, 24, 0.55);
+}
+headerbar button.titlebutton:backdrop { color: @eu_dim; border-color: alpha(@eu_accent, 0.12); }
+
+/* ---------- buttons ---------- */
+button {
+  min-height: 24px;
+  padding: 4px 12px;
+  border: 1px solid @eu_border;
+  border-radius: 0;
+  background-color: @eu_surface;
+  background-image: none;
+  color: @eu_accent;
+  box-shadow: none;
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+  font-weight: 600;
+  letter-spacing: 1px;
+  transition: all 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+button:hover {
+  border-color: @eu_accent;
+  background-color: alpha(@eu_accent, 0.12);
+  color: @eu_accent_hi;
+  box-shadow: 0 0 12px rgba(240, 135, 36, 0.42);
+}
+button:active, button:checked,
+headerbar button:checked, headerbar button:active, .titlebar button:checked,
+stackswitcher > button:checked {
+  border-color: @eu_accent;
+  background-color: @eu_accent;
+  background-image: none;
+  color: @eu_accent_ink;
+  box-shadow: 0 0 12px rgba(240, 135, 36, 0.42);
+}
+button:checked:hover { background-color: @eu_accent_hi; }
+button:disabled {
+  border-color: alpha(@eu_accent, 0.14);
+  background-color: transparent;
+  color: @eu_dim;
+  box-shadow: none;
+}
+button:checked:disabled { background-color: alpha(@eu_accent, 0.25); color: @eu_bg; }
+button:backdrop { box-shadow: none; }
+button:focus { box-shadow: inset 0 0 0 1px alpha(@eu_accent, 0.4); }
+
+button.flat, .flat button, headerbar button.flat {
+  border-color: transparent;
+  background-color: transparent;
+}
+button.flat:hover { border-color: @eu_border_soft; background-color: alpha(@eu_accent, 0.10); box-shadow: none; }
+button.flat:checked, button.flat:active { background-color: @eu_accent; color: @eu_accent_ink; }
+
+/* primary action — solid amber */
+button.suggested-action {
+  border-color: @eu_accent;
+  background-color: @eu_accent;
+  color: @eu_accent_ink;
+}
+button.suggested-action:hover {
+  background-color: @eu_accent_hi;
+  color: @eu_accent_ink;
+}
+button.suggested-action:active { background-color: shade(@eu_accent, 0.8); }
+button.suggested-action:disabled { background-color: alpha(@eu_accent, 0.2); color: @eu_bg; border-color: transparent; }
+
+/* destructive — vermilion with hazard stripes on hover */
+button.destructive-action {
+  border-color: @eu_alert;
+  background-color: @eu_alert_lift;
+  color: #ff6b5e;
+}
+button.destructive-action:hover {
+  background-color: @eu_alert;
+  background-image: repeating-linear-gradient(135deg,
+                      transparent 0px, transparent 6px,
+                      rgba(0,0,0,0.22) 6px, rgba(0,0,0,0.22) 12px);
+  color: @eu_ink;
+  box-shadow: 0 0 14px rgba(227, 28, 24, 0.55);
+}
+button.destructive-action:active { background-color: shade(@eu_alert, 0.75); color: @eu_ink; }
+
+/* linked groups: kill the double border */
+.linked > button, .linked > entry, .linked > combobox > box > button { border-radius: 0; }
+.linked:not(.vertical) > button:not(:first-child),
+.linked:not(.vertical) > entry:not(:first-child) { border-left-width: 0; }
+.linked.vertical > button:not(:first-child),
+.linked.vertical > entry:not(:first-child) { border-top-width: 0; }
+
+/* ---------- entries ---------- */
+entry, spinbutton:not(.vertical), spinbutton.vertical > entry {
+  min-height: 26px;
+  border: 1px solid @eu_border_soft;
+  border-radius: 0;
+  background-color: @eu_surface;
+  background-image: none;
+  color: @eu_ink;
+  box-shadow: inset 2px 0 @eu_accent;
+}
+entry:focus, spinbutton:focus, spinbutton:not(.vertical):focus-within {
+  border-color: @eu_accent;
+  box-shadow: inset 2px 0 @eu_accent, 0 0 10px rgba(240, 135, 36, 0.30);
+}
+entry:disabled { background-color: @eu_bg; color: @eu_dim; box-shadow: none; border-color: alpha(@eu_accent, 0.1); }
+entry.error, entry.warning.error {
+  border-color: @eu_alert;
+  color: @eu_alert;
+  box-shadow: inset 2px 0 @eu_alert, 0 0 14px rgba(227, 28, 24, 0.45);
+}
+entry.warning { border-color: @eu_accent; color: @eu_accent; }
+entry image { color: @eu_muted; }
+entry progress { border-bottom: 2px solid @eu_accent; background: none; border-radius: 0; }
+entry selection, entry selection:focus { background-color: @eu_accent; color: @eu_accent_ink; }
+
+spinbutton:not(.vertical) { padding: 0; box-shadow: inset 2px 0 @eu_accent; }
+spinbutton:not(.vertical) entry { border: none; box-shadow: none; background: transparent; }
+spinbutton button, spinbutton:not(.vertical) button {
+  border: none;
+  border-left: 1px solid @eu_border_soft;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: @eu_accent;
+}
+spinbutton button:hover { background-color: alpha(@eu_accent, 0.15); }
+spinbutton button:active { background-color: @eu_accent; color: @eu_accent_ink; }
+
+/* ---------- check / radio / switch ---------- */
+check, radio {
+  min-width: 14px; min-height: 14px;
+  margin: 0 4px;
+  border: 1px solid @eu_border;
+  background-color: @eu_bg;
+  background-image: none;
+  box-shadow: none;
+  color: @eu_accent_ink;
+}
+check { border-radius: 0; }
+radio { border-radius: 0; }               /* square radios: on brand */
+check:hover, radio:hover { border-color: @eu_accent; box-shadow: 0 0 8px rgba(240,135,36,0.35); }
+check:checked, radio:checked, check:indeterminate, radio:indeterminate {
+  border-color: @eu_accent;
+  background-color: @eu_accent;
+}
+check:checked, radio:checked, check:indeterminate, radio:indeterminate,
+check:checked:hover, radio:checked:hover { background-image: none; color: @eu_accent_ink; }
+check:disabled, radio:disabled { border-color: alpha(@eu_accent, 0.15); background-color: transparent; }
+check:checked:disabled, radio:checked:disabled { background-color: alpha(@eu_accent, 0.3); }
+
+switch {
+  min-width: 44px; min-height: 20px;
+  border: 1px solid @eu_border;
+  border-radius: 0;
+  background-color: @eu_bg;
+  background-image: none;
+  box-shadow: none;
+  color: @eu_dim;
+  font-family: "Share Tech Mono", monospace;
+  font-size: 0;
+}
+switch:checked {
+  border-color: @eu_mint;
+  background-color: alpha(@eu_mint, 0.18);
+  box-shadow: 0 0 10px alpha(@eu_mint, 0.35);
+}
+switch slider {
+  min-width: 20px; min-height: 18px;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background-color: alpha(@eu_accent, 0.55);
+  background-image: none;
+  box-shadow: none;
+}
+switch:hover slider { background-color: @eu_accent; }
+switch:checked slider { background-color: @eu_mint; }
+switch:disabled { border-color: alpha(@eu_accent, 0.15); }
+switch:disabled slider { background-color: alpha(@eu_accent, 0.15); }
+
+/* ---------- scales / progress / levelbar ---------- */
+scale trough, progressbar trough, levelbar trough {
+  border: 1px solid @eu_border_soft;
+  border-radius: 0;
+  background-color: @eu_bg;
+  box-shadow: none;
+}
+scale trough { min-height: 4px; min-width: 4px; }
+scale highlight, progressbar progress {
+  border: none;
+  border-radius: 0;
+  background-color: @eu_accent;
+  background-image: none;
+  box-shadow: 0 0 8px rgba(240, 135, 36, 0.5);
+}
+scale slider {
+  min-width: 10px; min-height: 18px;
+  margin: -8px;
+  border: 1px solid @eu_accent;
+  border-radius: 0;
+  background-color: @eu_bg;
+  background-image: none;
+  box-shadow: none;
+}
+scale.horizontal.marks-after:not(.marks-before) slider,
+scale.horizontal.marks-before:not(.marks-after) slider,
+scale.vertical.marks-after:not(.marks-before) slider,
+scale.vertical.marks-before:not(.marks-after) slider {
+  min-width: 10px; min-height: 18px;
+  margin: -8px;
+  border: 1px solid @eu_accent;
+  background-image: none;
+  background-color: @eu_bg;
+  box-shadow: none;
+}
+scale.vertical slider,
+scale.vertical.marks-after:not(.marks-before) slider,
+scale.vertical.marks-before:not(.marks-after) slider { min-width: 18px; min-height: 10px; }
+scale slider:hover, scale.horizontal.marks-after:not(.marks-before) slider:hover,
+scale.horizontal.marks-before:not(.marks-after) slider:hover { background-color: @eu_accent; box-shadow: 0 0 12px rgba(240,135,36,0.42); }
+scale slider:active { background-color: @eu_accent_hi; }
+scale marks mark indicator { color: @eu_border; }
+scale value, scale marks label { font-family: "Share Tech Mono", monospace; color: @eu_muted; }
+
+progressbar trough { min-height: 8px; }
+progressbar progress {
+  /* segmented "sync ratio" bar */
+  background-image: repeating-linear-gradient(to right,
+                      transparent 0px, transparent 6px,
+                      rgba(6, 4, 5, 0.85) 6px, rgba(6, 4, 5, 0.85) 8px);
+}
+progressbar text { font-family: "Share Tech Mono", monospace; color: @eu_accent; }
+
+levelbar block {
+  border: none;
+  border-radius: 0;
+  min-height: 6px;
+  margin: 1px;
+}
+levelbar block.filled, levelbar block.low { background-color: @eu_accent; }
+levelbar block.high, levelbar block.full { background-color: @eu_mint; }
+levelbar block.empty { background-color: alpha(@eu_accent, 0.1); }
+levelbar block.low:not(.filled) { background-color: @eu_alert; }
+
+/* ---------- notebook / tabs ---------- */
+notebook { background-color: @eu_bg; }
+notebook > header {
+  border: none;
+  background-color: @eu_bg;
+  box-shadow: none;
+}
+notebook > header.top    { border-bottom: 1px solid @eu_border; }
+notebook > header.bottom { border-top:    1px solid @eu_border; }
+notebook > header.left   { border-right:  1px solid @eu_border; }
+notebook > header.right  { border-left:   1px solid @eu_border; }
+notebook > header tab {
+  min-height: 26px;
+  padding: 2px 14px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+  color: @eu_muted;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+notebook > header tab:hover { color: @eu_accent; background-color: alpha(@eu_accent, 0.08); box-shadow: none; }
+notebook > header tab:checked,
+notebook > header.top > tabs > tab:checked, notebook > header.bottom > tabs > tab:checked,
+notebook > header.left > tabs > tab:checked, notebook > header.right > tabs > tab:checked {
+  color: @eu_accent_ink;
+  background-color: @eu_accent;
+  border-color: @eu_accent;
+  box-shadow: none;
+}
+notebook > header tab button.flat { color: inherit; padding: 0; min-height: 18px; min-width: 18px; }
+notebook > header tab button.flat:hover { background-color: @eu_alert; color: @eu_ink; border-color: @eu_alert; }
+notebook > stack:not(:only-child) { background-color: @eu_surface; }
+
+stackswitcher > button, .stack-switcher > button { font-weight: 600; letter-spacing: 1px; }
+
+/* ---------- lists, trees, sidebars ---------- */
+list, listbox { background-color: @eu_surface; border-color: @eu_border_soft; }
+list row, listbox row { border-radius: 0; }
+list row:hover, listbox row.activatable:hover { background-color: alpha(@eu_accent, 0.08); }
+list row:selected, listbox row:selected, row:selected {
+  background-color: @eu_accent;
+  color: @eu_accent_ink;
+}
+list row:selected label, row:selected label, row:selected image { color: @eu_accent_ink; }
+
+treeview.view {
+  border-left-color: @eu_border_soft;
+  border-top-color: @eu_border_soft;
+  -GtkTreeView-grid-line-pattern: '\001\001';
+  -GtkTreeView-tree-line-pattern: '\001\001';
+}
+treeview.view:hover { background-color: alpha(@eu_accent, 0.06); }
+treeview.view header button {
+  min-height: 22px;
+  padding: 0 8px;
+  border: none;
+  border-right: 1px solid @eu_border_soft;
+  border-bottom: 1px solid @eu_border;
+  background-color: @eu_bg;
+  color: @eu_accent;
+  font-family: "Share Tech Mono", monospace;
+  font-weight: normal;
+  letter-spacing: 1px;
+  box-shadow: none;
+}
+treeview.view header button:hover { background-color: alpha(@eu_accent, 0.12); box-shadow: none; color: @eu_accent_hi; }
+treeview.view.expander { color: @eu_accent; }
+treeview.view.expander:selected { color: @eu_accent_ink; }
+treeview.view.separator { color: @eu_border_soft; }
+treeview.view:drop(active) { border-color: @eu_mint; }
+
+.sidebar, placessidebar, stacksidebar, .navigation-sidebar {
+  background-color: @eu_bg;
+  border-color: @eu_border_soft;
+}
+.sidebar:not(separator):dir(ltr), .sidebar.left { border-right: 1px solid @eu_border_soft; }
+placessidebar row, stacksidebar row { min-height: 28px; padding: 0 10px; }
+placessidebar row label, stacksidebar row label { letter-spacing: 1px; }
+placessidebar row image { color: @eu_accent; }
+placessidebar row:selected,
+stacksidebar row:selected {
+  background-color: transparent;
+  color: @eu_accent;
+  box-shadow: inset 3px 0 @eu_accent;
+  background-image: linear-gradient(to right, alpha(@eu_accent, 0.25), alpha(@eu_accent, 0.02));
+}
+placessidebar row:selected label, stacksidebar row:selected label,
+placessidebar row:selected image { color: @eu_accent; }
+
+/* ---------- frames, separators, scrollbars ---------- */
+frame > border, .frame {
+  border: 1px solid @eu_border_soft;
+  border-radius: 0;
+  box-shadow: none;
+}
+frame > label { color: @eu_accent; font-family: "Share Tech Mono", monospace; letter-spacing: 2px; }
+scrolledwindow viewport.frame { border: none; }
+separator { background-color: @eu_border_soft; min-width: 1px; min-height: 1px; }
+paned > separator { background-color: @eu_border_soft; background-image: none; }
+paned > separator:selected { background-color: @eu_accent; }
+
+scrollbar {
+  background-color: @eu_bg;
+  border-color: @eu_border_soft;
+  transition: all 120ms ease-out;
+}
+scrollbar slider {
+  min-width: 6px; min-height: 6px;
+  border: none;
+  border-radius: 0;
+  background-color: alpha(@eu_accent, 0.45);
+}
+scrollbar slider:hover { background-color: @eu_accent; }
+scrollbar slider:active { background-color: @eu_accent_hi; box-shadow: 0 0 8px rgba(240,135,36,0.5); }
+scrollbar.overlay-indicator:not(.dragging):not(.hovering) slider {
+  min-width: 3px; min-height: 3px;
+  border: none;
+  background-color: alpha(@eu_accent, 0.6);
+}
+scrollbar.overlay-indicator:not(.dragging):not(.hovering) { background: transparent; border-color: transparent; }
+undershoot.top, undershoot.bottom, undershoot.left, undershoot.right { background: none; }
+overshoot.top    { background-image: linear-gradient(to bottom, alpha(@eu_accent,0.3), transparent 40%); background-color: transparent; }
+overshoot.bottom { background-image: linear-gradient(to top,    alpha(@eu_accent,0.3), transparent 40%); background-color: transparent; }
+
+/* ---------- menus & popovers ---------- */
+menubar, .menubar {
+  padding: 0;
+  background-color: @eu_bg;
+  border-bottom: 1px solid @eu_border_soft;
+  box-shadow: none;
+}
+menubar > menuitem { min-height: 18px; padding: 4px 10px; letter-spacing: 1px; }
+menubar > menuitem:hover {
+  background-color: @eu_accent;
+  color: @eu_accent_ink;
+  box-shadow: none;
+}
+
+menu, .menu, .context-menu {
+  margin: 0;
+  padding: 4px 0;
+  border: 1px solid @eu_border;
+  border-radius: 0;
+  background-color: @eu_surface;
+}
+.csd menu, .csd .menu { border: 1px solid @eu_border; }
+menu menuitem, .menu menuitem {
+  min-height: 18px;
+  padding: 4px 10px;
+  color: @eu_ink;
+  text-shadow: none;
+}
+menu menuitem:hover, .menu menuitem:hover {
+  background-color: @eu_accent;
+  color: @eu_accent_ink;
+}
+menu menuitem:disabled { color: @eu_dim; }
+menu menuitem accelerator { color: @eu_muted; font-family: "Share Tech Mono", monospace; }
+menu menuitem:hover accelerator { color: alpha(@eu_accent_ink, 0.7); }
+menu separator { margin: 4px 0; background-color: @eu_border_soft; }
+menu menuitem check, menu menuitem radio { border-color: @eu_border; }
+menu menuitem:hover check, menu menuitem:hover radio { border-color: @eu_accent_ink; }
+
+popover, popover.background {
+  padding: 4px;
+  border: 1px solid @eu_border;
+  border-radius: 0;
+  background-color: @eu_surface;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.6), 0 0 12px rgba(240, 135, 36, 0.18);
+}
+popover modelbutton, modelbutton.flat { border-radius: 0; min-height: 26px; padding: 0 10px; }
+modelbutton.flat:hover, popover modelbutton:hover {
+  background-color: @eu_accent;
+  color: @eu_accent_ink;
+}
+modelbutton.flat arrow { color: inherit; }
+
+/* ---------- combobox ---------- */
+combobox button.combo { padding: 4px 8px; }
+combobox arrow, button arrow { color: @eu_accent; -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); min-height: 16px; min-width: 16px; }
+button:checked arrow, button:active arrow { color: @eu_accent_ink; }
+combobox window menu { padding: 2px 0; }
+
+/* ---------- tooltips ---------- */
+tooltip, tooltip.background, .tooltip {
+  padding: 4px 6px;
+  border: 1px solid @eu_accent;
+  border-radius: 0;
+  background-color: rgba(6, 4, 5, 0.96);
+  background-image: none;
+  box-shadow: 0 0 12px rgba(240, 135, 36, 0.3);
+  color: @eu_accent;
+  font-family: "Share Tech Mono", monospace;
+  text-shadow: none;
+}
+tooltip * { color: @eu_accent; padding: 0; }
+
+/* ---------- infobars / dialogs / misc ---------- */
+infobar { border: none; }
+infobar.info    > revealer > box, infobar.info    { background-color: alpha(@eu_blue, 0.15);  border-left: 3px solid @eu_blue; color: @eu_ink; }
+infobar.question> revealer > box, infobar.question{ background-color: alpha(@eu_accent,0.15); border-left: 3px solid @eu_accent; color: @eu_ink; }
+infobar.warning > revealer > box, infobar.warning { background-color: alpha(@eu_accent,0.2);  border-left: 3px solid @eu_accent; color: @eu_ink; }
+infobar.error   > revealer > box, infobar.error   { background-color: @eu_alert_lift;          border-left: 3px solid @eu_alert; color: @eu_ink; }
+
+messagedialog .titlebar, messagedialog.csd .titlebar { background: @eu_bg; border: none; min-height: 12px; }
+messagedialog .dialog-action-area button, messagedialog .dialog-action-box button {
+  border-radius: 0;
+  border-top: 1px solid @eu_border_soft;
+  padding: 8px 14px;
+}
+.dialog-action-box { border-top: 1px solid @eu_border_soft; }
+messagedialog .title { font-family: "League Gothic", "Barlow Condensed", sans-serif; letter-spacing: 2px; color: @eu_accent; }
+
+/* "WARNING" banners app devs might use */
+.error,   label.error   { color: @eu_alert; }
+.warning, label.warning { color: @eu_accent; }
+.success, label.success { color: @eu_mint; }
+.accent,  label.accent  { color: @eu_accent; }
+
+/* gtk app notifications (in-app toasts) */
+.app-notification, .app-notification.frame {
+  padding: 8px;
+  border: 1px solid @eu_accent;
+  border-radius: 0;
+  background-color: @eu_surface;
+  background-image: none;
+  box-shadow: 0 0 12px rgba(240, 135, 36, 0.42);
+  color: @eu_ink;
+}
+
+/* searchbar, action bars, toolbars */
+searchbar, searchbar > revealer > box, .search-bar {
+  background-color: @eu_bg;
+  border-bottom: 1px solid @eu_border_soft;
+  box-shadow: none;
+}
+actionbar > revealer > box, .toolbar, toolbar, .inline-toolbar {
+  background-color: @eu_bg;
+  border-color: @eu_border_soft;
+  box-shadow: none;
+}
+actionbar > revealer > box { border-top: 1px solid @eu_border_soft; }
+
+/* calendar */
+calendar {
+  border: 1px solid @eu_border_soft;
+  border-radius: 0;
+  background-color: @eu_surface;
+  color: @eu_ink;
+  font-family: "Share Tech Mono", monospace;
+}
+calendar.header { border-bottom: 1px solid @eu_border; border-radius: 0; background: @eu_bg; }
+calendar.button { color: @eu_accent; }
+calendar:selected { background-color: @eu_accent; color: @eu_accent_ink; border-radius: 0; }
+calendar.highlight { color: @eu_accent; }
+calendar:indeterminate { color: @eu_dim; }
+
+/* color / font chooser swatches */
+colorswatch, colorswatch.light, colorswatch.dark,
+colorswatch overlay, colorswatch:drop(active) { border-radius: 0; }
+colorswatch:selected { box-shadow: 0 0 0 2px @eu_accent; }
+
+/* rubberband + dnd */
+.rubberband, rubberband, flowbox rubberband, treeview.view rubberband {
+  border: 1px solid @eu_accent;
+  background-color: alpha(@eu_accent, 0.18);
+}
+*:drop(active):focus, *:drop(active) { box-shadow: inset 0 0 0 1px @eu_mint; }
+
+/* expander */
+expander title > arrow { color: @eu_accent; }
+expander title:hover > arrow { color: @eu_accent_hi; }
+
+/* file chooser path bar */
+.path-bar button { font-family: "Share Tech Mono", monospace; letter-spacing: 1px; }
+
+/* Nemo / Nautilus specifics */
+.nemo-window .sidebar, .nautilus-window placessidebar { background-color: @eu_bg; }
+.nemo-window notebook, .nemo-window .nemo-canvas-item { background-color: @eu_surface; }
+.nemo-window toolbar button, .nemo-window .primary-toolbar button { border-radius: 0; }
+.nautilus-window .floating-bar, .floating-bar {
+  border: 1px solid @eu_border;
+  border-radius: 0;
+  background-color: @eu_bg;
+  color: @eu_accent;
+  font-family: "Share Tech Mono", monospace;
+}
+
+/* VTE terminals (gnome-terminal, tilix, …) inherit theme bg */
+vte-terminal { background-color: @eu_bg; color: @eu_ink; }

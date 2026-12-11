@@ -1,0 +1,263 @@
+/* ==========================================================================
+ * EVANGELION — GTK 4 / libadwaita
+ * libadwaita ignores GTK_THEME, so this file is meant to be installed as
+ * ~/.config/gtk-4.0/gtk.css (install.sh does that). It works by redefining
+ * libadwaita's named colours, then adds the square/amber/glow details.
+ * ========================================================================== */
+
+/* ---------- libadwaita named colours ---------- */
+@define-color accent_color          #f08724;
+@define-color accent_bg_color       #f08724;
+@define-color accent_fg_color       #060405;
+@define-color destructive_color     #ff4a3d;
+@define-color destructive_bg_color  #e31c18;
+@define-color destructive_fg_color  #f4e8dc;
+@define-color success_color         #5ee39b;
+@define-color success_bg_color      #1f8a55;
+@define-color success_fg_color      #060405;
+@define-color warning_color         #f08724;
+@define-color warning_bg_color      #f08724;
+@define-color warning_fg_color      #060405;
+@define-color error_color           #ff4a3d;
+@define-color error_bg_color        #e31c18;
+@define-color error_fg_color        #f4e8dc;
+
+@define-color window_bg_color       #060405;
+@define-color window_fg_color       #f4e8dc;
+@define-color view_bg_color         #0b0607;
+@define-color view_fg_color         #f4e8dc;
+@define-color headerbar_bg_color    #060405;
+@define-color headerbar_fg_color    #f08724;
+@define-color headerbar_border_color rgba(240, 135, 36, 0.5);
+@define-color headerbar_backdrop_color #060405;
+@define-color headerbar_shade_color rgba(240, 135, 36, 0.24);
+@define-color headerbar_darker_shade_color rgba(240, 135, 36, 0.5);
+@define-color sidebar_bg_color      #060405;
+@define-color sidebar_fg_color      #f4e8dc;
+@define-color sidebar_backdrop_color #060405;
+@define-color sidebar_shade_color   rgba(240, 135, 36, 0.24);
+@define-color sidebar_border_color  rgba(240, 135, 36, 0.24);
+@define-color secondary_sidebar_bg_color #0b0607;
+@define-color secondary_sidebar_fg_color #f4e8dc;
+@define-color secondary_sidebar_backdrop_color #0b0607;
+@define-color secondary_sidebar_shade_color rgba(240, 135, 36, 0.24);
+@define-color secondary_sidebar_border_color rgba(240, 135, 36, 0.24);
+@define-color card_bg_color         #12090a;
+@define-color card_fg_color         #f4e8dc;
+@define-color card_shade_color      rgba(240, 135, 36, 0.24);
+@define-color dialog_bg_color       #0b0607;
+@define-color dialog_fg_color       #f4e8dc;
+@define-color popover_bg_color      #0b0607;
+@define-color popover_fg_color      #f4e8dc;
+@define-color popover_shade_color   rgba(240, 135, 36, 0.24);
+@define-color thumbnail_bg_color    #12090a;
+@define-color thumbnail_fg_color    #f4e8dc;
+@define-color shade_color           rgba(0, 0, 0, 0.6);
+@define-color scrollbar_outline_color rgba(0, 0, 0, 0.5);
+
+/* plain GTK4 (non-adwaita) names */
+@define-color theme_bg_color           #060405;
+@define-color theme_fg_color           #f4e8dc;
+@define-color theme_base_color         #0b0607;
+@define-color theme_text_color         #f4e8dc;
+@define-color theme_selected_bg_color  #f08724;
+@define-color theme_selected_fg_color  #060405;
+@define-color borders                  rgba(240, 135, 36, 0.24);
+
+/* ---------- shape & type ---------- */
+:root {
+  --window-radius: 0px;
+  --border-color: rgba(240, 135, 36, 0.24);
+  --accent-bg-color: #f08724;
+  --accent-fg-color: #060405;
+  --accent-color: #f08724;
+}
+
+window, .background {
+  font-family: "Barlow Condensed", "Barlow Semi Condensed", "Roboto Condensed", "Cantarell", sans-serif;
+}
+window.csd, window.csd > .titlebar, window.background.csd { border-radius: 0; }
+window.csd {
+  box-shadow: 0 0 0 1px rgba(240, 135, 36, 0.5), 0 8px 24px rgba(0, 0, 0, 0.7), 0 0 12px rgba(240, 135, 36, 0.18);
+}
+window.csd:backdrop { box-shadow: 0 0 0 1px rgba(240, 135, 36, 0.24), 0 4px 12px rgba(0, 0, 0, 0.6); }
+
+button, entry, spinbutton, dropdown > button, combobox > box > button,
+.card, popover > contents, popover > arrow, menu, tooltip, list.boxed-list,
+.boxed-list, row, switch, switch > slider, check, scale slider, scale trough,
+progressbar trough, progressbar progress, notebook tab, .osd, toast,
+banner > revealer > widget, splitbutton, splitbutton > button, splitbutton > menubutton > button,
+.linked > button, .linked > entry, viewswitcher button, tabbar tab, .pill, .circular,
+.navigation-sidebar > row, placessidebar row, actionbar, levelbar block,
+preferencesgroup .boxed-list, .view, textview, frame, frame > border {
+  border-radius: 0;
+}
+
+/* telop labels */
+button, tab, viewswitcher button label, .heading, stackswitcher button {
+  letter-spacing: 1px;
+  font-weight: 600;
+}
+headerbar .title, windowtitle .title, .title-1, .title-2, .title-3 {
+  font-family: "League Gothic", "Barlow Condensed", "Oswald", sans-serif;
+  font-weight: 400;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #f08724;
+  text-shadow: 0 0 8px rgba(240, 135, 36, 0.45);
+}
+headerbar .subtitle, windowtitle .subtitle, .caption, .monospace, .numeric,
+spinbutton text, levelbar, scale value, tooltip, .dim-label.caption {
+  font-family: "Share Tech Mono", "JetBrains Mono", "DejaVu Sans Mono", monospace;
+}
+windowtitle .subtitle { letter-spacing: 2px; text-transform: uppercase; }
+
+/* ---------- headerbar ---------- */
+headerbar {
+  border-bottom: 1px solid rgba(240, 135, 36, 0.5);
+  box-shadow: none;
+  background-image: repeating-linear-gradient(to bottom,
+                      rgba(240, 135, 36, 0.045) 0px, rgba(240, 135, 36, 0.045) 1px,
+                      transparent 1px, transparent 3px);
+}
+headerbar:backdrop { background-image: none; border-bottom-color: rgba(240, 135, 36, 0.24); }
+
+windowcontrols > button > image {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(240, 135, 36, 0.24);
+  color: #f08724;
+}
+windowcontrols > button:hover > image { background-color: rgba(240, 135, 36, 0.15); box-shadow: inset 0 0 0 1px #f08724; }
+windowcontrols > button.close:hover > image {
+  background-color: #e31c18; color: #f4e8dc;
+  box-shadow: 0 0 14px rgba(227, 28, 24, 0.55);
+}
+
+/* ---------- buttons ---------- */
+button:not(.flat):not(.suggested-action):not(.destructive-action):not(.image-button):not(.titlebutton) {
+  box-shadow: inset 0 0 0 1px rgba(240, 135, 36, 0.5);
+  color: #f08724;
+}
+button:hover { box-shadow: inset 0 0 0 1px #f08724, 0 0 12px rgba(240, 135, 36, 0.42); }
+button:checked, button:active:not(.flat) {
+  background-color: #f08724;
+  color: #060405;
+  box-shadow: 0 0 12px rgba(240, 135, 36, 0.42);
+}
+button.flat:hover { box-shadow: inset 0 0 0 1px rgba(240, 135, 36, 0.24); }
+button.suggested-action { background-color: #f08724; color: #060405; }
+button.suggested-action:hover { background-color: #ffa54d; }
+button.destructive-action { background-color: #4a0700; color: #ff6b5e; box-shadow: inset 0 0 0 1px #e31c18; }
+button.destructive-action:hover {
+  background-color: #e31c18;
+  background-image: repeating-linear-gradient(135deg,
+                      transparent 0px, transparent 6px,
+                      rgba(0, 0, 0, 0.22) 6px, rgba(0, 0, 0, 0.22) 12px);
+  color: #f4e8dc;
+  box-shadow: 0 0 14px rgba(227, 28, 24, 0.55);
+}
+
+/* ---------- entries ---------- */
+entry, spinbutton, .entry, row.entry {
+  background-color: #0b0607;
+  box-shadow: inset 2px 0 #f08724, inset 0 0 0 1px rgba(240, 135, 36, 0.24);
+}
+entry:focus-within, spinbutton:focus-within {
+  box-shadow: inset 2px 0 #f08724, inset 0 0 0 1px #f08724, 0 0 10px rgba(240, 135, 36, 0.3);
+  outline: none;
+}
+entry.error { box-shadow: inset 2px 0 #e31c18, inset 0 0 0 1px #e31c18, 0 0 14px rgba(227, 28, 24, 0.45); }
+
+/* ---------- toggles ---------- */
+check, radio {
+  border-radius: 0;
+  box-shadow: inset 0 0 0 1px rgba(240, 135, 36, 0.5);
+  background-color: #060405;
+}
+check:checked, radio:checked, check:indeterminate, radio:indeterminate {
+  background-color: #f08724;
+  color: #060405;
+  box-shadow: 0 0 8px rgba(240, 135, 36, 0.35);
+}
+switch { background-color: #060405; box-shadow: inset 0 0 0 1px rgba(240, 135, 36, 0.5); }
+switch > slider { background-color: rgba(240, 135, 36, 0.55); box-shadow: none; }
+switch:checked { background-color: rgba(94, 227, 155, 0.18); box-shadow: inset 0 0 0 1px #5ee39b, 0 0 10px rgba(94, 227, 155, 0.35); }
+switch:checked > slider { background-color: #5ee39b; }
+
+/* ---------- range widgets ---------- */
+scale trough, progressbar trough, levelbar trough {
+  background-color: #060405;
+  box-shadow: inset 0 0 0 1px rgba(240, 135, 36, 0.24);
+}
+scale highlight, progressbar progress { background-color: #f08724; box-shadow: 0 0 8px rgba(240, 135, 36, 0.5); }
+progressbar progress {
+  background-image: repeating-linear-gradient(to right,
+                      transparent 0px, transparent 6px,
+                      rgba(6, 4, 5, 0.85) 6px, rgba(6, 4, 5, 0.85) 8px);
+}
+scale slider {
+  border-radius: 0;
+  background-color: #060405;
+  box-shadow: inset 0 0 0 1px #f08724;
+}
+scale slider:hover { background-color: #f08724; box-shadow: 0 0 12px rgba(240, 135, 36, 0.42); }
+levelbar block.low { background-color: #e31c18; }
+levelbar block.high, levelbar block.full { background-color: #5ee39b; }
+
+/* ---------- lists, cards, sidebars ---------- */
+.boxed-list, list.boxed-list, .card {
+  box-shadow: 0 0 0 1px rgba(240, 135, 36, 0.24);
+}
+row:hover { background-color: rgba(240, 135, 36, 0.08); }
+row:selected, .navigation-sidebar > row:selected {
+  background-color: rgba(240, 135, 36, 0.18);
+  box-shadow: inset 3px 0 #f08724;
+  color: #f08724;
+}
+.navigation-sidebar > row { margin: 0; }
+preferencesgroup > box > label.heading, .heading.dim-label {
+  font-family: "Share Tech Mono", monospace;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #f08724;
+}
+
+/* ---------- popovers / menus / tooltips ---------- */
+popover > contents, popover.menu > contents {
+  border: 1px solid rgba(240, 135, 36, 0.5);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6), 0 0 12px rgba(240, 135, 36, 0.18);
+}
+popover.menu modelbutton:hover, popover.menu modelbutton:selected {
+  background-color: #f08724;
+  color: #060405;
+}
+tooltip.background {
+  background-color: rgba(6, 4, 5, 0.96);
+  border: 1px solid #f08724;
+  box-shadow: 0 0 12px rgba(240, 135, 36, 0.3);
+  color: #f08724;
+}
+
+/* ---------- tabs / switchers ---------- */
+tabbar tab:selected, notebook > header tab:checked {
+  background-color: #f08724;
+  color: #060405;
+}
+viewswitcher button:checked { background-color: rgba(240, 135, 36, 0.18); color: #f08724; box-shadow: inset 0 -2px #f08724; }
+
+/* ---------- toasts / banners ---------- */
+toast {
+  background-color: #0b0607;
+  border: 1px solid #f08724;
+  box-shadow: 0 0 12px rgba(240, 135, 36, 0.42);
+  color: #f4e8dc;
+}
+banner > revealer > widget { background-color: rgba(240, 135, 36, 0.18); box-shadow: inset 0 -1px rgba(240, 135, 36, 0.5); }
+
+/* ---------- scrollbars ---------- */
+scrollbar slider { border-radius: 0; background-color: rgba(240, 135, 36, 0.45); }
+scrollbar slider:hover { background-color: #f08724; }
+
+selection { background-color: rgba(240, 135, 36, 0.35); color: #f4e8dc; }
+*:link, link { color: #f08724; }
