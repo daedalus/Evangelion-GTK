@@ -1,6 +1,6 @@
-# Evangelion — GTK / Cinnamon / GNOME theme
+# Evangelion — GTK / MATE / Cinnamon / GNOME theme
 
-An amber-on-black terminal theme for GNOME and Cinnamon.
+An amber-on-black terminal theme for MATE, Cinnamon and GNOME.
 
 > **Source:** this theme is based on the [Evangelion UI kit](https://www.ff.bio/ui/evangelion) by
 > [ff.bio](https://www.ff.bio). The colors are its **Original** theme tokens, taken from the kit's
@@ -22,16 +22,19 @@ and square radio buttons.
 
 ![preview](preview.png)
 
+The screenshot above is MATE 1.26 with Marco, mate-panel and the GTK 3 widget factory. Without the
+optional fonts installed, it uses fallback fonts.
+
 ## What's included
 
 ```
 Evangelion/
 ├── index.theme
-├── gtk-3.0/      gtk.css (Evangelion layer) + _base.css (generated, recolored Adwaita-dark)
+├── gtk-3.0/      gtk.css (Evangelion layer, including mate-panel and Caja) + _base.css (generated, recolored Adwaita-dark)
 ├── gtk-4.0/      libadwaita named-color overrides + extra styling
 ├── cinnamon/     cinnamon.css: panel, menu, applets, calendar, notifications, alt-tab, expo, OSD, desklets
 ├── gnome-shell/  gnome-shell.css: overrides on top of the stock shell theme (needs the User Themes extension)
-└── metacity-1/   metacity-theme-3.xml: server-side window frames for Cinnamon (Muffin) and Metacity
+└── metacity-1/   metacity-theme-3.xml: window frames for MATE (Marco), Cinnamon (Muffin) and Metacity
 ```
 
 ## Install
@@ -43,12 +46,14 @@ Evangelion/
 * `--fonts` downloads Barlow Condensed, League Gothic and Share Tech Mono (all OFL) from the google/fonts
   repository into `~/.local/share/fonts/evangelion`. Without these fonts the theme falls back to your
   system fonts. It still works, but it looks less like the kit.
-* `--apply` sets the theme with `gsettings` for Cinnamon and/or GNOME.
+* `--apply` sets the theme with `gsettings` for MATE, Cinnamon and/or GNOME.
 * `--system` installs to `/usr/share/themes` instead of `~/.themes`.
 * `--uninstall` removes the theme and restores any `~/.config/gtk-4.0/gtk.css` that the installer backed up.
 
 To set the theme by hand:
 
+* **MATE:** open *Control Center → Appearance → Theme → Customize*. Set Controls and Window Border to
+  **Evangelion**.
 * **Cinnamon:** open *System Settings → Themes* and set Applications, Window borders and Desktop to **Evangelion**.
 * **GNOME:** in *GNOME Tweaks*, set Legacy Applications to **Evangelion**. Then set Shell to **Evangelion**,
   which needs the *User Themes* extension.

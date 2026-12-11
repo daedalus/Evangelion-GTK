@@ -714,3 +714,113 @@ expander title:hover > arrow { color: @eu_accent_hi; }
 
 /* VTE terminals (gnome-terminal, tilix, …) inherit theme bg */
 vte-terminal { background-color: @eu_bg; color: @eu_ink; }
+
+/* ==========================================================================
+ * MATE (1.2x): mate-panel, applets, Caja
+ * ========================================================================== */
+PanelToplevel, PanelWidget, PanelApplet, .mate-panel-menu-bar {
+  background-color: @eu_bg;
+  background-image: none;
+  color: @eu_accent;
+}
+PanelToplevel.horizontal {
+  box-shadow: inset 0 1px @eu_border_soft, inset 0 -1px @eu_border_soft;
+}
+PanelToplevel.vertical {
+  box-shadow: inset 1px 0 @eu_border_soft, inset -1px 0 @eu_border_soft;
+}
+PanelToplevel label, PanelApplet label, .mate-panel-menu-bar label { color: @eu_accent; }
+
+/* Applications / Places / System */
+.mate-panel-menu-bar menubar, .mate-panel-menu-bar.menubar { background: transparent; border: none; box-shadow: none; }
+.mate-panel-menu-bar menubar > menuitem, .mate-panel-menu-bar > menuitem {
+  padding: 2px 8px;
+  color: @eu_accent;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+.mate-panel-menu-bar menubar > menuitem:hover, .mate-panel-menu-bar > menuitem:hover {
+  background-color: @eu_accent;
+  color: @eu_accent_ink;
+}
+.mate-panel-menu-bar menubar > menuitem:hover label { color: @eu_accent_ink; }
+
+/* applet buttons (launchers, show desktop, clock, window list, …) */
+PanelToplevel button, PanelApplet button, #PanelApplet button,
+.mate-panel-menu-bar button {
+  min-height: 0;
+  padding: 0 6px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: @eu_accent;
+}
+PanelToplevel button:hover, PanelApplet button:hover, #PanelApplet button:hover {
+  background-color: alpha(@eu_accent, 0.14);
+  box-shadow: inset 0 -2px alpha(@eu_accent, 0.6);
+  color: @eu_accent_hi;
+}
+PanelToplevel button:checked, PanelApplet button:checked, #PanelApplet button:checked,
+PanelToplevel button:active, PanelApplet button:active {
+  background-color: @eu_accent;
+  box-shadow: 0 0 10px rgba(240, 135, 36, 0.35);
+  color: @eu_accent_ink;
+}
+PanelToplevel button:checked label, PanelApplet button:checked label { color: @eu_accent_ink; }
+
+/* window list (wnck tasklist) */
+#tasklist-button {
+  padding: 0 8px;
+  border-bottom: 2px solid alpha(@eu_accent, 0.25);
+  color: @eu_muted;
+}
+#tasklist-button label { color: @eu_muted; letter-spacing: 1px; }
+#tasklist-button:hover label { color: @eu_accent; }
+#tasklist-button:checked { border-bottom-color: @eu_accent; }
+#tasklist-button:checked label { color: @eu_accent_ink; font-weight: 600; }
+
+/* clock: mono readout */
+#clock-applet-button label, #clock-applet-button {
+  font-family: "Share Tech Mono", monospace;
+  letter-spacing: 1px;
+}
+#clock-applet-button:checked label { color: @eu_accent_ink; }
+
+/* workspace switcher */
+.wnck-pager, PanelApplet .wnck-pager {
+  background-color: @eu_bg;
+  color: alpha(@eu_accent, 0.35);
+}
+.wnck-pager:hover { background-color: alpha(@eu_accent, 0.15); }
+.wnck-pager:selected { background-color: alpha(@eu_accent, 0.55); color: @eu_accent; }
+
+/* popups that panel applets open (calendar, volume slider, menus) */
+.mate-panel-applet-slider, #MatePanelPopupWindow, .mate-panel-popup-window {
+  border: 1px solid @eu_border;
+  background-color: @eu_surface;
+}
+.mate-panel-menu-bar menu, PanelToplevel menu { border: 1px solid @eu_border; }
+
+/* Caja */
+.caja-desktop.view, .caja-desktop, .caja-canvas-item { color: @eu_ink; }
+.caja-desktop.view .entry, .caja-desktop .rubberband { border-color: @eu_accent; }
+.caja-desktop .caja-canvas-item:selected, .caja-canvas-item:selected { background-color: @eu_accent; color: @eu_accent_ink; }
+.caja-navigation-window .sidebar, .caja-side-pane, .caja-side-pane .frame,
+.caja-navigation-window .sidebar .view { background-color: @eu_bg; }
+.caja-side-pane > box > button, .caja-side-pane > box > button label { color: @eu_accent; }
+.caja-navigation-window .sidebar .view:selected,
+.caja-side-pane .view:selected {
+  background-color: alpha(@eu_accent, 0.2);
+  color: @eu_accent;
+}
+.caja-pathbar button { font-family: "Share Tech Mono", monospace; letter-spacing: 1px; }
+.caja-pathbar button:checked { background-color: @eu_accent; color: @eu_accent_ink; }
+.caja-navigation-window statusbar, statusbar {
+  border-top: 1px solid @eu_border_soft;
+  color: @eu_muted;
+  font-family: "Share Tech Mono", monospace;
+}
+
+/* mate-terminal */
+.mate-terminal notebook > header tab { padding: 2px 10px; }

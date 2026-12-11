@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Evangelion theme installer — GTK 3/4, Cinnamon, GNOME Shell, Metacity/Muffin
+# Evangelion theme installer — GTK 3/4, MATE, Cinnamon, GNOME Shell, Marco/Metacity/Muffin
 #   ./install.sh            install for the current user (~/.themes)
 #   ./install.sh --system   install to /usr/share/themes (needs sudo)
 #   ./install.sh --fonts    also download the fonts (Barlow Condensed, League Gothic,
 #                           Share Tech Mono) from Google Fonts into ~/.local/share/fonts
-#   ./install.sh --apply    also switch GNOME/Cinnamon to the theme via gsettings
+#   ./install.sh --apply    also switch MATE/Cinnamon/GNOME to the theme via gsettings
 #   ./install.sh --uninstall
 set -euo pipefail
 SRC="$(cd "$(dirname "$0")" && pwd)/Evangelion"
@@ -61,6 +61,11 @@ if [[ $FONTS == 1 ]]; then
 fi
 
 if [[ $APPLY == 1 ]]; then
+  if gsettings list-schemas | grep -qx org.mate.interface; then
+    gsettings set org.mate.interface gtk-theme Evangelion
+    gsettings set org.mate.Marco.general theme Evangelion
+    echo "applied to MATE (controls + Marco window borders)"
+  fi
   if gsettings list-schemas | grep -qx org.cinnamon.theme; then
     gsettings set org.cinnamon.desktop.interface gtk-theme Evangelion
     gsettings set org.cinnamon.desktop.wm.preferences theme Evangelion
@@ -77,4 +82,4 @@ if [[ $APPLY == 1 ]]; then
     echo "applied to GNOME (shell theme needs the User Themes extension)"
   fi
 fi
-echo "done. Log out/in (or Alt+F2 → r on X11) to reload the shell theme."
+echo "done. On GNOME/Cinnamon, log out and back in to reload the shell theme. MATE applies it immediately."
