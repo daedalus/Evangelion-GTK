@@ -1,6 +1,6 @@
 # Evangelion — GTK / MATE / Cinnamon / GNOME theme
 
-An amber-on-black terminal theme for MATE, Cinnamon and GNOME.
+An amber-on-black terminal theme for MATE, Cinnamon and GNOME, with a matching icon theme.
 
 > **Source:** this theme is based on the [Evangelion UI kit](https://www.ff.bio/ui/evangelion) by
 > [ff.bio](https://www.ff.bio). The colors are its **Original** theme tokens, taken from the kit's
@@ -35,7 +35,37 @@ Evangelion/
 ├── cinnamon/     cinnamon.css: panel, menu, applets, calendar, notifications, alt-tab, expo, OSD, desklets
 ├── gnome-shell/  gnome-shell.css: overrides on top of the stock shell theme (needs the User Themes extension)
 └── metacity-1/   metacity-theme-3.xml: window frames for MATE (Marco), Cinnamon (Muffin) and Metacity
+icons/Evangelion/ icon theme: apps, places, devices, mimetypes, status (64 px SVG) + symbolic (16 px)
 ```
+
+## Icons
+
+![icons](icons-preview.png)
+
+`icons/Evangelion` is a freedesktop icon theme drawn in the same palette: amber hairlines on near-black
+tiles, a chamfered corner, faint scanlines, mint for "nominal" states and vermilion for errors, the full
+trash and PDFs. It has about 280 drawn icons and nearly 1,200 names, including aliases for common
+GNOME, MATE and Cinnamon apps (Files/Caja/Nemo, Terminal, Text Editor/Pluma/Xed, Settings, System
+Monitor and others), folders, drives and devices, file types, dialogs, and the symbolic icons that
+panels and headerbars use (window buttons, volume, Wi-Fi signal, battery levels, network). The symbolic
+icons are built from plain fills, so GTK recolors them with the theme's foreground, warning, error and
+success colors. Any icon the theme does not draw falls back to Adwaita, then hicolor.
+
+The installer copies it to `~/.local/share/icons/Evangelion` (or `/usr/share/icons` with `--system`) and,
+with `--apply`, selects it. Pass `--no-icons` to keep your current icons. To pick it by hand, choose
+**Evangelion** under Icons in MATE Appearance, Cinnamon Themes or GNOME Tweaks.
+
+All icons are generated from code. To change one, edit `build/icons.py` and rebuild:
+
+```bash
+python3 build/icons.py
+```
+
+```bash
+node build/icons-preview.js
+```
+
+The second command redraws `icons-preview.png` and needs Playwright.
 
 ## Install
 
@@ -46,9 +76,11 @@ Evangelion/
 * `--fonts` downloads Barlow Condensed, League Gothic and Share Tech Mono (all OFL) from the google/fonts
   repository into `~/.local/share/fonts/evangelion`. Without these fonts the theme falls back to your
   system fonts. It still works, but it looks less like the kit.
-* `--apply` sets the theme with `gsettings` for MATE, Cinnamon and/or GNOME.
-* `--system` installs to `/usr/share/themes` instead of `~/.themes`.
-* `--uninstall` removes the theme and restores any `~/.config/gtk-4.0/gtk.css` that the installer backed up.
+* `--apply` sets the theme and the icon theme with `gsettings` for MATE, Cinnamon and/or GNOME.
+* `--system` installs to `/usr/share/themes` and `/usr/share/icons` instead of `~/.themes` and
+  `~/.local/share/icons`.
+* `--no-icons` skips the icon theme.
+* `--uninstall` removes the theme and the icons, and restores any `~/.config/gtk-4.0/gtk.css` that the installer backed up.
 
 To set the theme by hand:
 

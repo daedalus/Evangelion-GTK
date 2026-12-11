@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<defs>
+<pattern id="sl" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#f08724" opacity=".08"/></pattern>
+<pattern id="hz" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="8" fill="#f08724"/></pattern>
+<pattern id="hza" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="8" fill="#e31c18"/></pattern>
+</defs>
+<polygon points="23,3 41,3 41,16 23,16" fill="#12090a"/><polygon points="23,3 41,3 41,16 23,16" fill="none" stroke="#f08724" stroke-width="2"/><rect x="27" y="7" width="3" height="4" fill="#f08724" stroke="none"/><rect x="34" y="7" width="3" height="4" fill="#f08724" stroke="none"/><polygon points="16,16 48,16 48,53 41,60 16,60" fill="#0b0607"/><polygon points="16,16 48,16 48,53 41,60 16,60" fill="url(#sl)"/><polygon points="16,16 48,16 48,53 41,60 16,60" fill="none" stroke="#f08724" stroke-width="2"/><rect x="20" y="23" width="24" height="7" fill="#f08724" stroke="none"/><text x="32" y="28.8" text-anchor="middle" font-family="'Share Tech Mono','DejaVu Sans Mono','Liberation Mono',monospace" font-size="6.5" font-weight="bold" fill="#060405">USB</text><rect x="29.5" y="48" width="5" height="3" fill="#5ee39b" stroke="none"/>
+</svg>

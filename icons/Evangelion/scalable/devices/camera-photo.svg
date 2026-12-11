@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<defs>
+<pattern id="sl" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#f08724" opacity=".08"/></pattern>
+<pattern id="hz" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="8" fill="#f08724"/></pattern>
+<pattern id="hza" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="8" fill="#e31c18"/></pattern>
+</defs>
+<polygon points="20,10 40,10 44,18 16,18" fill="#12090a"/><polygon points="20,10 40,10 44,18 16,18" fill="none" stroke="#f08724" stroke-width="2"/><polygon points="3,18 55,18 61,24 61,56 3,56" fill="#0b0607"/><polygon points="3,18 55,18 61,24 61,56 3,56" fill="url(#sl)"/><polygon points="3,18 55,18 61,24 61,56 3,56" fill="none" stroke="#f08724" stroke-width="2"/><circle cx="32" cy="37" r="12" fill="#060405" stroke="#f08724" stroke-width="2"/><circle cx="32" cy="37" r="6" fill="none" stroke="#5ee39b" stroke-width="2"/><rect x="8" y="23" width="7" height="3" fill="#f08724" stroke="none"/><rect x="50" y="23" width="5" height="3" fill="#5ee39b" stroke="none"/>
+</svg>
