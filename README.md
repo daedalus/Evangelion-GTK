@@ -55,6 +55,32 @@ The installer copies it to `~/.local/share/icons/Evangelion` (or `/usr/share/ico
 with `--apply`, selects it. Pass `--no-icons` to keep your current icons. To pick it by hand, choose
 **Evangelion** under Icons in MATE Appearance, Cinnamon Themes or GNOME Tweaks.
 
+### Converting other icons
+
+The theme draws about 280 icons. Everything else falls back to Adwaita and hicolor, which would still
+show up in their original colors. The generator can also recolor those icons into the palette:
+
+```bash
+./install.sh --convert-icons
+```
+
+This reads the Adwaita and hicolor themes installed on your system, including the icons that your apps
+install, and skips every icon the theme already draws and every symbolic icon. It maps each color onto
+the palette and writes the results to `~/.local/share/icons/Evangelion/converted`. Grays are inverted,
+so white paper turns into a dark surface and dark outlines turn amber. Blues, purples and yellows become
+amber, reds become vermilion, and greens become mint. Lightness is kept, so the icon's shading survives.
+SVG icons are always converted, and PNG-only icons are converted when Python's Pillow library is
+installed. Run the installer with the flag again after you install new apps.
+
+To convert into another directory or from other themes:
+
+```bash
+python3 build/icons.py --convert --source Papirus --source hicolor ~/.local/share/icons/Evangelion
+```
+
+The converted icons keep their original licenses and are only made on your machine. They are not part
+of this repository.
+
 All icons are generated from code. To change one, edit `build/icons.py` and rebuild:
 
 ```bash
@@ -80,6 +106,8 @@ The second command redraws `icons-preview.png` and needs Playwright.
 * `--system` installs to `/usr/share/themes` and `/usr/share/icons` instead of `~/.themes` and
   `~/.local/share/icons`.
 * `--no-icons` skips the icon theme.
+* `--convert-icons` also recolors the Adwaita and hicolor icons that the theme doesn't draw, including
+  app icons, into the palette. See [Converting other icons](#converting-other-icons).
 * `--uninstall` removes the theme and the icons, and restores any `~/.config/gtk-4.0/gtk.css` that the installer backed up.
 
 To set the theme by hand:

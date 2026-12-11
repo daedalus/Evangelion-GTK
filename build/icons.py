@@ -10,12 +10,20 @@ status). Symbolic icons are 16 px, built only from <path>/<rect> fills so that
 GTK can recolour them with the theme's foreground and its .warning/.error/
 .success colours. Anything not drawn here falls back to Adwaita, then hicolor.
 
-usage: build/icons.py [output-dir]      (default: icons/Evangelion)
-"""
-import math, os, shutil, sys
+With --convert it also recolours icons this theme does not draw: it reads
+other installed icon themes (Adwaita and hicolor by default, which hold the
+icons of installed apps), maps every colour onto the palette and writes the
+results under <output-dir>/converted. The generated theme must already be in
+<output-dir>; converted icons never replace drawn ones. Converted copies stay
+under their sources' licences, so they are made locally and not committed.
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), "..", "icons", "Evangelion")
+usage: build/icons.py [output-dir]                      generate (default: icons/Evangelion)
+       build/icons.py --convert [--source THEME]... [--no-png] [output-dir]
+"""
+import argparse, colorsys, configparser, math, os, re, shutil, sys
+
+DEFAULT_OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "icons", "Evangelion")
+OUT = DEFAULT_OUT
 
 BG, S1, S2 = "#060405", "#0b0607", "#12090a"
 ACC, INK, ALERT, LIFT, MINT = "#f08724", "#f4e8dc", "#e31c18", "#4a0700", "#5ee39b"
@@ -895,29 +903,235 @@ def build_symbolic():
                                 [(6.5, 3.5), (9.5, 3.5), (9.5, 5), (6.5, 5)]), ["x-office-briefcase", "briefcase"])
 
 
+# ---------------------------------------------------------------- converter
+CONVERTED = "converted"
+CTX_DIR = {"applications": "apps", "apps": "apps", "places": "places", "devices": "devices",
+           "mimetypes": "mimetypes", "status": "status", "actions": "actions", "categories": "categories",
+           "emblems": "emblems", "emotes": "emotes", "animations": "animations", "international": "intl",
+           "panel": "panel", "stock": "stock", "legacy": "legacy"}
+CTX_NAME = {"apps": "Applications", "places": "Places", "devices": "Devices", "mimetypes": "MimeTypes",
+            "status": "Status", "actions": "Actions", "categories": "Categories", "emblems": "Emblems",
+            "emotes": "Emotes", "animations": "Animations", "intl": "International", "panel": "Panel",
+            "stock": "Stock", "legacy": "Legacy", "other": "Other"}
+
+# Palette ramps as (position, colour). Neutrals are inverted, so white paper turns into a
+# near-black surface and dark outlines into amber; hues keep their lightness order.
+RAMP_NEUTRAL = [(0, "#160b09"), (.2, "#2e170c"), (.45, "#7a4113"), (.75, ACC), (1, "#ffb469")]
+RAMP_AMBER = [(0, "#120703"), (.3, "#5a2e0e"), (.55, ACC), (.8, "#ffa54d"), (1, "#ffe2c2")]
+RAMP_ALERT = [(0, "#1a0200"), (.3, LIFT), (.5, ALERT), (.8, "#ff7a6b"), (1, "#ffd9d4")]
+RAMP_MINT = [(0, "#03160c"), (.3, "#145c38"), (.55, MINT), (.8, "#aef2cc"), (1, "#e8fff1")]
+NAMED = {"black": (0, 0, 0), "white": (255, 255, 255), "red": (255, 0, 0), "green": (0, 128, 0),
+         "lime": (0, 255, 0), "blue": (0, 0, 255), "yellow": (255, 255, 0), "orange": (255, 165, 0),
+         "gray": (128, 128, 128), "grey": (128, 128, 128), "silver": (192, 192, 192), "navy": (0, 0, 128),
+         "teal": (0, 128, 128), "purple": (128, 0, 128), "maroon": (128, 0, 0), "olive": (128, 128, 0),
+         "aqua": (0, 255, 255), "cyan": (0, 255, 255), "magenta": (255, 0, 255), "fuchsia": (255, 0, 255),
+         "darkgray": (169, 169, 169), "darkgrey": (169, 169, 169), "lightgray": (211, 211, 211),
+         "lightgrey": (211, 211, 211), "whitesmoke": (245, 245, 245), "gainsboro": (220, 220, 220),
+         "dimgray": (105, 105, 105), "dimgrey": (105, 105, 105), "brown": (165, 42, 42),
+         "pink": (255, 192, 203), "gold": (255, 215, 0)}
+
+
+def _hex(c):
+    return tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def _ramp(stops, t):
+    t = min(1.0, max(0.0, t))
+    for (p0, c0), (p1, c1) in zip(stops, stops[1:]):
+        if t <= p1:
+            f = 0 if p1 == p0 else (t - p0) / (p1 - p0)
+            a, b = _hex(c0), _hex(c1)
+            return tuple(round(a[i] + (b[i] - a[i]) * f) for i in range(3))
+    return _hex(stops[-1][1])
+
+
+def remap(r, g, b):
+    """Map one sRGB colour onto the Evangelion palette."""
+    h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+    deg = h * 360
+    if s < 0.15 or l < 0.06 or l > 0.97:
+        return _ramp(RAMP_NEUTRAL, 1 - l)
+    if deg < 18 or deg >= 330:
+        return _ramp(RAMP_ALERT, l)
+    if 70 <= deg < 180:
+        return _ramp(RAMP_MINT, l)
+    return _ramp(RAMP_AMBER, l)       # blues, purples, oranges, yellows → amber
+
+
+COLOR_PROP = re.compile(r"((?<![\w-])(?:fill|stroke|stop-color|flood-color|lighting-color|solid-color|color)"
+                        r"\s*(?:=\s*[\"']\s*|:\s*))(#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|[a-zA-Z]+)")
+
+
+def _recolor_value(v):
+    low = v.lower()
+    if low.startswith("#"):
+        h = low[1:]
+        if len(h) in (3, 4):
+            h = "".join(c * 2 for c in h)
+        if len(h) not in (6, 8):
+            return v
+        rgb, alpha = _hex("#" + h[:6]), h[6:]
+        return "#%02x%02x%02x" % remap(*rgb) + alpha
+    if low.startswith("rgb"):
+        parts = [x.strip() for x in low[low.index("(") + 1:-1].replace("/", ",").split(",") if x.strip()]
+        try:
+            rgb = [round(float(x[:-1]) * 2.55) if x.endswith("%") else round(float(x)) for x in parts[:3]]
+        except ValueError:
+            return v
+        nr, ng, nb = remap(*rgb)
+        return f"rgba({nr},{ng},{nb},{parts[3]})" if len(parts) > 3 else "#%02x%02x%02x" % (nr, ng, nb)
+    if low in NAMED:
+        return "#%02x%02x%02x" % remap(*NAMED[low])
+    return v                           # none, currentColor, inherit, url(#…), transparent
+
+
+def convert_svg(src, dst):
+    with open(src, encoding="utf-8", errors="replace") as f:
+        svg = f.read()
+    svg = COLOR_PROP.sub(lambda m: m.group(1) + _recolor_value(m.group(2)), svg)
+    # Unpainted shapes default to black, which would vanish on a dark panel: give the root a fill.
+    root = re.search(r"<svg\b[^>]*>", svg)
+    if root and not re.search(r"\sfill\s*=", root.group(0)):
+        svg = svg[:root.start()] + root.group(0)[:4] + ' fill="#%02x%02x%02x"' % remap(0, 0, 0) + svg[root.start() + 4:]
+    with open(dst, "w", encoding="utf-8") as f:
+        f.write(svg)
+
+
+def convert_png(src, dst):
+    from PIL import Image
+    im = Image.open(src).convert("RGBA")
+    px, cache = bytearray(im.tobytes()), {}
+    for i in range(0, len(px), 4):
+        if px[i + 3] == 0:
+            continue
+        key = bytes(px[i:i + 3])
+        c = cache.get(key)
+        if c is None:
+            c = cache[key] = bytes(remap(*key))
+        px[i:i + 3] = c
+    im = Image.frombytes("RGBA", im.size, bytes(px))
+    im.save(dst)
+
+
+def icon_bases():
+    home = os.path.expanduser("~")
+    data = os.environ.get("XDG_DATA_HOME", os.path.join(home, ".local", "share"))
+    dirs = [os.path.join(data, "icons"), os.path.join(home, ".icons")]
+    dirs += [os.path.join(d, "icons") for d in os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share").split(":") if d]
+    return list(dict.fromkeys(dirs))
+
+
+def theme_files(theme):
+    """Yield (name, path, kind, size, ctx) for every non-symbolic icon of an installed theme."""
+    for base in icon_bases():
+        root = os.path.join(base, theme)
+        idx = os.path.join(root, "index.theme")
+        if not os.path.isfile(idx) or os.path.realpath(root) == os.path.realpath(OUT):
+            continue
+        cp = configparser.ConfigParser(interpolation=None, strict=False)
+        try:
+            cp.read(idx, encoding="utf-8")
+            dirs = [d.strip() for d in cp.get("Icon Theme", "Directories", fallback="").split(",") if d.strip()]
+        except configparser.Error:
+            continue
+        for d in dirs:
+            sec = cp[d] if cp.has_section(d) else {}
+            if int(sec.get("Scale", "1") or 1) != 1 or not os.path.isdir(os.path.join(root, d)):
+                continue
+            size = int(sec.get("Size", "48") or 48)
+            ctx = CTX_DIR.get(sec.get("Context", "").strip().lower()) or CTX_DIR.get(d.rstrip("/").split("/")[-1].lower(), "other")
+            for f in os.listdir(os.path.join(root, d)):
+                stem, ext = os.path.splitext(f)
+                if ext not in (".svg", ".png") or "symbolic" in stem or "symbolic" in d:
+                    continue
+                path = os.path.join(root, d, f)
+                if os.path.isfile(path):
+                    yield stem, path, ext[1:], size, ctx
+
+
+def convert(sources, png=True):
+    if not os.path.isfile(os.path.join(OUT, "index.theme")):
+        raise SystemExit(f"{OUT} has no index.theme: generate or install the Evangelion icons first")
+    conv = os.path.join(OUT, CONVERTED)
+    if os.path.isdir(conv):
+        shutil.rmtree(conv)
+    have = set()
+    for dp, dns, fns in os.walk(OUT):
+        dns[:] = [d for d in dns if d != CONVERTED]
+        have.update(os.path.splitext(f)[0] for f in fns)
+    if png:
+        try:
+            import PIL  # noqa: F401
+        except ImportError:
+            print("Pillow is not installed: PNG-only icons are skipped (pip install pillow)", file=sys.stderr)
+            png = False
+    picked = {}
+    for theme in sources:
+        best = {}
+        for name, path, kind, size, ctx in theme_files(theme):
+            if name in have or name in picked or (kind == "png" and not png):
+                continue
+            score = 10_000 if kind == "svg" else (size if size <= 256 else 256 - size / 1000)
+            if name not in best or score > best[name][0]:
+                best[name] = (score, path, kind, size, ctx)
+        picked.update(best)
+    done = failed = 0
+    for name, (_, path, kind, size, ctx) in sorted(picked.items()):
+        sub = os.path.join(conv, "scalable" if kind == "svg" else str(size), ctx)
+        os.makedirs(sub, exist_ok=True)
+        try:
+            (convert_svg if kind == "svg" else convert_png)(path, os.path.join(sub, f"{name}.{kind}"))
+            done += 1
+        except Exception as e:  # a broken source icon must not stop the run
+            failed += 1
+            print(f"skipped {path}: {e}", file=sys.stderr)
+    write_index()
+    print(f"converted {done} icons from {', '.join(sources)} → {os.path.normpath(conv)}"
+          + (f" ({failed} failed)" if failed else ""), file=sys.stderr)
+
+
 # ---------------------------------------------------------------- index.theme
 def write_index():
-    dirs = sorted({c for c, _ in written})
-    ctx_name = {"apps": "Applications", "places": "Places", "devices": "Devices", "mimetypes": "MimeTypes",
-                "status": "Status", "actions": "Actions"}
+    """List every icon directory under OUT (generated, symbolic and converted)."""
+    dirs = []
+    for dp, dns, fns in os.walk(OUT):
+        dns.sort()
+        if any(f.endswith((".svg", ".png")) for f in fns):
+            dirs.append(os.path.relpath(dp, OUT).replace(os.sep, "/"))
+    dirs.sort(key=lambda d: (d.startswith(CONVERTED), d))
     out = ["[Icon Theme]", "Name=Evangelion",
            "Comment=Amber-on-black NERV terminal icons in the Evangelion palette",
            "Inherits=Adwaita,hicolor", "Example=folder", "FollowsColorScheme=false",
            "Directories=" + ",".join(dirs), ""]
     for d in dirs:
-        sz = 16 if d.startswith("symbolic") else 64
-        out += [f"[{d}]", f"Size={sz}", "MinSize=8", "MaxSize=512", f"Context={ctx_name[d.split('/')[1]]}",
-                "Type=Scalable", ""]
+        parts = d.split("/")
+        ctx = CTX_NAME.get(parts[-1], "Other")
+        if parts[0] == CONVERTED and parts[1] != "scalable":
+            sz = int(parts[1])
+            out += [f"[{d}]", f"Size={sz}", "MinSize=8", "MaxSize=512", f"Context={ctx}", "Type=Scalable", ""]
+            continue
+        sz = 16 if parts[0] == "symbolic" else 64
+        out += [f"[{d}]", f"Size={sz}", "MinSize=8", "MaxSize=512", f"Context={ctx}", "Type=Scalable", ""]
     with open(os.path.join(OUT, "index.theme"), "w") as f:
         f.write("\n".join(out))
 
 
 if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description="Generate the Evangelion icon theme, or convert other icons to it.")
+    ap.add_argument("out", nargs="?", default=DEFAULT_OUT, help="icon theme directory (default: icons/Evangelion)")
+    ap.add_argument("--convert", action="store_true", help="recolour icons from installed themes into OUT/converted")
+    ap.add_argument("--source", action="append", metavar="THEME",
+                    help="icon theme to convert from, in priority order (default: Adwaita, hicolor)")
+    ap.add_argument("--no-png", action="store_true", help="convert SVG icons only")
+    args = ap.parse_args()
+    OUT = os.path.abspath(args.out)
+    if args.convert:
+        convert(args.source or ["Adwaita", "hicolor"], png=not args.no_png)
+        sys.exit(0)
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
     os.makedirs(OUT)
     build_apps(); build_places(); build_devices(); build_mimes(); build_status(); build_symbolic()
     write_index()
     files = sum(1 for c, n in written)
-    print(f"wrote {files} icon names ({sum(1 for _ in os.scandir(OUT))} entries at top) → {os.path.normpath(OUT)}",
-          file=sys.stderr)
+    print(f"wrote {files} icon names → {os.path.normpath(OUT)}", file=sys.stderr)

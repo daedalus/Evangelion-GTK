@@ -15,6 +15,13 @@ for (const ctx of ["apps", "places", "devices", "mimetypes", "status"]) {
   body += `<h2>${ctx.toUpperCase()}</h2><div class=g>` + real(`scalable/${ctx}`).map((f) =>
     `<figure><img src="file://${THEME}/scalable/${ctx}/${f}" width=64 height=64><figcaption>${f.slice(0, -4)}</figcaption></figure>`).join("") + "</div>";
 }
+const conv = path.join(THEME, "converted");
+if (fs.existsSync(conv)) {
+  const files = [];
+  (function walk(d) { for (const f of fs.readdirSync(d).sort()) { const q = path.join(d, f); fs.statSync(q).isDirectory() ? walk(q) : files.push(q); } })(conv);
+  body += `<h2>CONVERTED (${files.length})</h2><div class=g>` + files.slice(0, 120).map((f) =>
+    `<figure><img src="file://${f}" width=48 height=48><figcaption>${path.basename(f).replace(/\.(svg|png)$/, "")}</figcaption></figure>`).join("") + "</div>";
+}
 let sym = [];
 for (const ctx of ["actions", "status", "places", "devices", "apps"])
   sym.push(...real(`symbolic/${ctx}`).filter((f) => !/battery-level-\d+-/.test(f) || /level-(0|20|50|80|100)-/.test(f))
