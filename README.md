@@ -119,8 +119,9 @@ The second command redraws `icons-preview.png` and needs Playwright.
 * `--system` installs to `/usr/share/themes` and `/usr/share/icons` instead of `~/.themes` and
   `~/.local/share/icons`.
 * `--no-icons` skips the icon theme.
-* `--convert-icons` also recolors the Adwaita and hicolor icons that the theme doesn't draw, including
-  app icons, into the palette. See [Converting other icons](#converting-other-icons).
+* `--convert-icons` also recolors every installed icon that the theme doesn't draw into the palette.
+  This covers other icon themes, app icons and `/usr/share/pixmaps`. See
+  [Converting other icons](#converting-other-icons).
 * `--uninstall` removes the theme and the icons, and restores any `~/.config/gtk-4.0/gtk.css` that the installer backed up.
 
 To set the theme by hand:
