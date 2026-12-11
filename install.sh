@@ -6,19 +6,22 @@
 #                           Share Tech Mono) from Google Fonts into ~/.local/share/fonts
 #   ./install.sh --apply    also switch MATE/Cinnamon/GNOME to the theme and icons via gsettings
 #   ./install.sh --no-icons skip the Evangelion icon theme
+#   ./install.sh --convert-icons  also recolor the installed Adwaita/hicolor icons that the theme
+#                           does not draw (app icons included) into the Evangelion palette
 #   ./install.sh --uninstall
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 SRC="$ROOT/Evangelion"; ICONS_SRC="$ROOT/icons/Evangelion"
 DEST="$HOME/.themes"; ICON_DEST="${XDG_DATA_HOME:-$HOME/.local/share}/icons"
-FONTS=0; APPLY=0; UNINSTALL=0; ICONS=1
+FONTS=0; APPLY=0; UNINSTALL=0; ICONS=1; CONVERT=0
 for a in "$@"; do case "$a" in
   --system) DEST=/usr/share/themes; ICON_DEST=/usr/share/icons ;;
   --no-icons) ICONS=0 ;;
+  --convert-icons) CONVERT=1 ;;
   --fonts) FONTS=1 ;;
   --apply) APPLY=1 ;;
   --uninstall) UNINSTALL=1 ;;
-  -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
+  -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
   *) echo "unknown option: $a" >&2; exit 1 ;;
 esac; done
 
@@ -45,6 +48,9 @@ if [[ $ICONS == 1 ]]; then
   mkdir -p "$ICON_DEST"
   rm -rf "$ICON_DEST/Evangelion"
   cp -a "$ICONS_SRC" "$ICON_DEST/Evangelion"
+  if [[ $CONVERT == 1 ]]; then
+    python3 "$ROOT/build/icons.py" --convert "$ICON_DEST/Evangelion" || echo "icon conversion failed" >&2
+  fi
   gtk-update-icon-cache -f -q "$ICON_DEST/Evangelion" 2>/dev/null || true
   echo "installed icons → $ICON_DEST/Evangelion"
 fi
