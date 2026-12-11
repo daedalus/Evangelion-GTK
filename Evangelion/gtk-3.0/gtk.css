@@ -731,19 +731,36 @@ PanelToplevel.vertical {
 }
 PanelToplevel label, PanelApplet label, .mate-panel-menu-bar label { color: @eu_accent; }
 
-/* Applications / Places / System */
-.mate-panel-menu-bar menubar, .mate-panel-menu-bar.menubar { background: transparent; border: none; box-shadow: none; }
-.mate-panel-menu-bar menubar > menuitem, .mate-panel-menu-bar > menuitem {
+/* Applications / Places / System
+ * Matched through the panel ancestors as well as .mate-panel-menu-bar, which not every
+ * mate-panel version adds, so the labels never fall back to a dark color. */
+.mate-panel-menu-bar menubar, .mate-panel-menu-bar.menubar,
+PanelToplevel menubar, PanelWidget menubar, PanelApplet menubar {
+  background: transparent; border: none; box-shadow: none;
+}
+.mate-panel-menu-bar menubar > menuitem, .mate-panel-menu-bar > menuitem,
+PanelToplevel menubar > menuitem, PanelWidget menubar > menuitem, PanelApplet menubar > menuitem {
   padding: 2px 8px;
   color: @eu_accent;
   font-weight: 600;
   letter-spacing: 1px;
 }
-.mate-panel-menu-bar menubar > menuitem:hover, .mate-panel-menu-bar > menuitem:hover {
+.mate-panel-menu-bar menubar > menuitem label, .mate-panel-menu-bar > menuitem label,
+PanelToplevel menubar > menuitem label, PanelWidget menubar > menuitem label,
+PanelApplet menubar > menuitem label,
+PanelToplevel menubar > menuitem:backdrop, PanelToplevel menubar > menuitem:backdrop label {
+  color: @eu_accent;
+}
+.mate-panel-menu-bar menubar > menuitem:hover, .mate-panel-menu-bar > menuitem:hover,
+PanelToplevel menubar > menuitem:hover, PanelWidget menubar > menuitem:hover,
+PanelApplet menubar > menuitem:hover {
   background-color: @eu_accent;
   color: @eu_accent_ink;
+  box-shadow: none;
 }
-.mate-panel-menu-bar menubar > menuitem:hover label { color: @eu_accent_ink; }
+.mate-panel-menu-bar menubar > menuitem:hover label, .mate-panel-menu-bar > menuitem:hover label,
+PanelToplevel menubar > menuitem:hover label, PanelWidget menubar > menuitem:hover label,
+PanelApplet menubar > menuitem:hover label { color: @eu_accent_ink; }
 
 /* applet buttons (launchers, show desktop, clock, window list, …) */
 PanelToplevel button, PanelApplet button, #PanelApplet button,
