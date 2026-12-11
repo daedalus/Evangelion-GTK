@@ -6,8 +6,8 @@
 #                           Share Tech Mono) from Google Fonts into ~/.local/share/fonts
 #   ./install.sh --apply    also switch MATE/Cinnamon/GNOME to the theme and icons via gsettings
 #   ./install.sh --no-icons skip the Evangelion icon theme
-#   ./install.sh --convert-icons  also recolor the installed Adwaita/hicolor icons that the theme
-#                           does not draw (app icons included) into the Evangelion palette
+#   ./install.sh --convert-icons  also recolor every installed icon the theme does not draw (other
+#                           icon themes, app icons, /usr/share/pixmaps) into the Evangelion palette
 #   ./install.sh --uninstall
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"

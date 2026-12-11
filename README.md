@@ -64,13 +64,26 @@ show up in their original colors. The generator can also recolor those icons int
 ./install.sh --convert-icons
 ```
 
-This reads the Adwaita and hicolor themes installed on your system, including the icons that your apps
-install, and skips every icon the theme already draws and every symbolic icon. It maps each color onto
-the palette and writes the results to `~/.local/share/icons/Evangelion/converted`. Grays are inverted,
-so white paper turns into a dark surface and dark outlines turn amber. Blues, purples and yellows become
-amber, reds become vermilion, and greens become mint. Lightness is kept, so the icon's shading survives.
-SVG icons are always converted, and PNG-only icons are converted when Python's Pillow library is
-installed. Run the installer with the flag again after you install new apps.
+This recolors every icon the theme doesn't draw, from these sources in order:
+- your current icon theme and the themes it inherits from
+- Adwaita, then hicolor, where apps install their icons, including Flatpak and Snap apps
+- every other installed icon theme
+- `/usr/share/pixmaps`
+
+For each icon name, the first source that has it wins. The results go to
+`~/.local/share/icons/Evangelion/converted`.
+
+Every color is mapped onto the palette. Grays are inverted, so white paper turns into a dark surface and
+dark outlines turn amber. Blues, purples and yellows become amber, reds become vermilion and greens
+become mint, and lightness is kept, so shading survives. Gray-only icons that are drawn light for dark
+panels keep their lightness instead of being inverted. Symbolic icons get the ink color, so they also
+look right where GTK doesn't recolor them, such as tray icons and non-GTK apps.
+
+SVG, SVGZ, PNG and XPM files are all converted. Pillow is used for PNGs when it's installed. Otherwise
+a built-in decoder handles them, so no extra packages are needed. At the end, the converter lists any app
+icons that still can't come from the theme. These are launchers that give a file path instead of an icon
+name, which no icon theme can replace, and names that no installed theme ships. Run the installer with
+the flag again after you install new apps.
 
 To convert into another directory or from other themes:
 

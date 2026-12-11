@@ -11,16 +11,17 @@ GTK can recolour them with the theme's foreground and its .warning/.error/
 .success colours. Anything not drawn here falls back to Adwaita, then hicolor.
 
 With --convert it also recolours icons this theme does not draw: it reads
-other installed icon themes (Adwaita and hicolor by default, which hold the
-icons of installed apps), maps every colour onto the palette and writes the
-results under <output-dir>/converted. The generated theme must already be in
+the other installed icon themes (the current one and what it inherits,
+Adwaita, hicolor, which holds the icons of installed apps, every other theme)
+and /usr/share/pixmaps, maps every colour onto the palette and writes the
+results under <output-dir>/converted. Symbolic icons get the ink colour. The generated theme must already be in
 <output-dir>; converted icons never replace drawn ones. Converted copies stay
 under their sources' licences, so they are made locally and not committed.
 
 usage: build/icons.py [output-dir]                      generate (default: icons/Evangelion)
        build/icons.py --convert [--source THEME]... [--no-png] [output-dir]
 """
-import argparse, colorsys, configparser, math, os, re, shutil, sys
+import argparse, colorsys, configparser, gzip, math, os, re, shutil, struct, subprocess, sys, zlib
 
 DEFAULT_OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "icons", "Evangelion")
 OUT = DEFAULT_OUT
@@ -962,7 +963,45 @@ COLOR_PROP = re.compile(r"((?<![\w-])(?:fill|stroke|stop-color|flood-color|light
                         r"\s*(?:=\s*[\"']\s*|:\s*))(#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|[a-zA-Z]+)")
 
 
-def _recolor_value(v):
+def remap_light(r, g, b):
+    """For grey-only icons drawn light for dark panels: keep their lightness instead of inverting it."""
+    h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+    return _ramp(RAMP_NEUTRAL, l) if s < 0.15 or l < 0.06 or l > 0.97 else remap(r, g, b)
+
+
+def pick_mapper(colors):
+    """remap, unless every colour is grey and the icon is mostly light (a mono icon for dark panels)."""
+    colors = [c for c in colors if c is not None]
+    if not colors:
+        return remap
+    hls = [colorsys.rgb_to_hls(r / 255, g / 255, b / 255) for r, g, b in colors]
+    if all(s < 0.15 or l < 0.06 or l > 0.97 for _, l, s in hls) and sum(l for _, l, _ in hls) / len(hls) > 0.6:
+        return remap_light
+    return remap
+
+
+def _parse_color(v):
+    low = v.lower()
+    if low.startswith("#"):
+        h = low[1:]
+        h = "".join(c * 2 for c in h) if len(h) in (3, 4) else h
+        return _hex("#" + h[:6]) if len(h) in (6, 8) else None
+    if low.startswith("rgb"):
+        try:
+            parts = [x.strip() for x in low[low.index("(") + 1:-1].replace("/", ",").split(",") if x.strip()]
+            return tuple(round(float(x[:-1]) * 2.55) if x.endswith("%") else round(float(x)) for x in parts[:3])
+        except ValueError:
+            return None
+    return NAMED.get(low)
+
+
+def remap_symbolic(r, g, b):
+    """Symbolic icons: greys become the ink foreground, colours (warning/error/success) the palette's."""
+    h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+    return _hex(INK) if s < 0.15 or l < 0.06 or l > 0.97 else remap(r, g, b)
+
+
+def _recolor_value(v, mapper=remap):
     low = v.lower()
     if low.startswith("#"):
         h = low[1:]
@@ -971,82 +1010,290 @@ def _recolor_value(v):
         if len(h) not in (6, 8):
             return v
         rgb, alpha = _hex("#" + h[:6]), h[6:]
-        return "#%02x%02x%02x" % remap(*rgb) + alpha
+        return "#%02x%02x%02x" % mapper(*rgb) + alpha
     if low.startswith("rgb"):
         parts = [x.strip() for x in low[low.index("(") + 1:-1].replace("/", ",").split(",") if x.strip()]
         try:
             rgb = [round(float(x[:-1]) * 2.55) if x.endswith("%") else round(float(x)) for x in parts[:3]]
         except ValueError:
             return v
-        nr, ng, nb = remap(*rgb)
+        nr, ng, nb = mapper(*rgb)
         return f"rgba({nr},{ng},{nb},{parts[3]})" if len(parts) > 3 else "#%02x%02x%02x" % (nr, ng, nb)
     if low in NAMED:
-        return "#%02x%02x%02x" % remap(*NAMED[low])
+        return "#%02x%02x%02x" % mapper(*NAMED[low])
     return v                           # none, currentColor, inherit, url(#…), transparent
 
 
-def convert_svg(src, dst):
-    with open(src, encoding="utf-8", errors="replace") as f:
-        svg = f.read()
-    svg = COLOR_PROP.sub(lambda m: m.group(1) + _recolor_value(m.group(2)), svg)
+def convert_svg(src, dst, mapper=None):
+    raw = open(src, "rb").read()
+    if raw[:2] == b"\x1f\x8b":         # .svgz
+        raw = gzip.decompress(raw)
+    svg = raw.decode("utf-8", errors="replace")
+    if mapper is None:
+        mapper = pick_mapper([_parse_color(m.group(2)) for m in COLOR_PROP.finditer(svg)] or [(0, 0, 0)])
+    svg = COLOR_PROP.sub(lambda m: m.group(1) + _recolor_value(m.group(2), mapper), svg)
     # Unpainted shapes default to black, which would vanish on a dark panel: give the root a fill.
     root = re.search(r"<svg\b[^>]*>", svg)
     if root and not re.search(r"\sfill\s*=", root.group(0)):
-        svg = svg[:root.start()] + root.group(0)[:4] + ' fill="#%02x%02x%02x"' % remap(0, 0, 0) + svg[root.start() + 4:]
+        svg = svg[:root.start()] + root.group(0)[:4] + ' fill="#%02x%02x%02x"' % mapper(0, 0, 0) + svg[root.start() + 4:]
     with open(dst, "w", encoding="utf-8") as f:
         f.write(svg)
 
 
-def convert_png(src, dst):
-    from PIL import Image
-    im = Image.open(src).convert("RGBA")
-    px, cache = bytearray(im.tobytes()), {}
+def _recolor_rgba(px):
+    seen = {bytes(px[i:i + 3]) for i in range(0, len(px), 4) if px[i + 3] > 32}
+    mapper = pick_mapper([tuple(c) for c in list(seen)[:4000]])
+    cache = {}
     for i in range(0, len(px), 4):
         if px[i + 3] == 0:
             continue
         key = bytes(px[i:i + 3])
         c = cache.get(key)
         if c is None:
-            c = cache[key] = bytes(remap(*key))
+            c = cache[key] = bytes(mapper(*key))
         px[i:i + 3] = c
-    im = Image.frombytes("RGBA", im.size, bytes(px))
+    return px
+
+
+def png_read(path):
+    """Minimal PNG decoder (non-interlaced, any colour type, 1-16 bit) → (w, h, RGBA bytearray)."""
+    data = open(path, "rb").read()
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError("not a PNG")
+    pos, idat, plte, trns = 8, [], b"", b""
+    while pos < len(data):
+        ln = int.from_bytes(data[pos:pos + 4], "big")
+        typ, body = data[pos + 4:pos + 8], data[pos + 8:pos + 8 + ln]
+        pos += 12 + ln
+        if typ == b"IHDR":
+            w, h, bd, ct, _, _, il = struct.unpack(">IIBBBBB", body)
+        elif typ == b"PLTE":
+            plte = body
+        elif typ == b"tRNS":
+            trns = body
+        elif typ == b"IDAT":
+            idat.append(body)
+        elif typ == b"IEND":
+            break
+    if il:
+        raise ValueError("interlaced PNG (install Pillow to convert it)")
+    ch = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[ct]
+    bpp = max(1, ch * bd // 8)
+    stride = (w * ch * bd + 7) // 8
+    raw, prev, rows, i = zlib.decompress(b"".join(idat)), bytearray(stride), [], 0
+    for _ in range(h):
+        f, line = raw[i], bytearray(raw[i + 1:i + 1 + stride])
+        i += 1 + stride
+        if f == 1:
+            for x in range(bpp, stride):
+                line[x] = (line[x] + line[x - bpp]) & 255
+        elif f == 2:
+            for x in range(stride):
+                line[x] = (line[x] + prev[x]) & 255
+        elif f == 3:
+            for x in range(stride):
+                line[x] = (line[x] + ((line[x - bpp] if x >= bpp else 0) + prev[x]) // 2) & 255
+        elif f == 4:
+            for x in range(stride):
+                a = line[x - bpp] if x >= bpp else 0
+                b, c = prev[x], prev[x - bpp] if x >= bpp else 0
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                line[x] = (line[x] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+        rows.append(line)
+        prev = line
+    out = bytearray()
+    for line in rows:
+        if bd == 16:
+            line = line[::2]
+        if bd < 8:
+            vals = [(line[k // (8 // bd)] >> (8 - bd - (k % (8 // bd)) * bd)) & ((1 << bd) - 1) for k in range(w)]
+        else:
+            vals = line
+        for x in range(w):
+            if ct == 6:
+                out += vals[x * 4:x * 4 + 4]
+            elif ct == 2:
+                out += vals[x * 3:x * 3 + 3] + b"\xff"
+            elif ct == 4:
+                g, a = vals[x * 2], vals[x * 2 + 1]
+                out += bytes((g, g, g, a))
+            elif ct == 0:
+                g = vals[x] if bd >= 8 else vals[x] * 255 // ((1 << bd) - 1)
+                out += bytes((g, g, g, 255))
+            else:
+                k = vals[x]
+                out += plte[k * 3:k * 3 + 3] + bytes((trns[k] if k < len(trns) else 255,))
+    return w, h, out
+
+
+def xpm_read(path):
+    """Minimal XPM 3 decoder (the format many /usr/share/pixmaps icons use) → (w, h, RGBA bytearray)."""
+    strings = re.findall(r'"((?:[^"\\]|\\.)*)"', open(path, errors="replace").read())
+    w, h, n, cpp = (int(x) for x in strings[0].split()[:4])
+    table = {}
+    for line in strings[1:1 + n]:
+        key, rest = line[:cpp], line[cpp:].split()
+        spec = dict(zip(rest[::2], rest[1::2]))
+        v = spec.get("c") or spec.get("g") or spec.get("m") or "None"
+        if v.lower() == "none":
+            table[key] = b"\0\0\0\0"
+        else:
+            rgb = _parse_color(v) or _parse_color(v.replace("gray", "grey")) or (0, 0, 0)
+            table[key] = bytes(rgb) + b"\xff"
+    out = bytearray()
+    for row in strings[1 + n:1 + n + h]:
+        for x in range(w):
+            out += table.get(row[x * cpp:(x + 1) * cpp], b"\0\0\0\0")
+    return w, h, out
+
+
+def png_write(path, w, h, rgba):
+    def chunk(t, b):
+        return len(b).to_bytes(4, "big") + t + b + zlib.crc32(t + b).to_bytes(4, "big")
+    raw = b"".join(b"\x00" + bytes(rgba[y * w * 4:(y + 1) * w * 4]) for y in range(h))
+    with open(path, "wb") as f:
+        f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0))
+                + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
+
+
+def convert_raster(src, dst):
+    """PNG or XPM → recoloured RGBA PNG. Uses Pillow for PNGs when present, else the built-in decoders."""
+    if src.endswith(".xpm"):
+        w, h, px = xpm_read(src)
+        png_write(dst, w, h, _recolor_rgba(px))
+        return
+    try:
+        from PIL import Image
+    except ImportError:
+        w, h, px = png_read(src)
+        png_write(dst, w, h, _recolor_rgba(px))
+        return
+    im = Image.open(src).convert("RGBA")
+    im = Image.frombytes("RGBA", im.size, bytes(_recolor_rgba(bytearray(im.tobytes()))))
     im.save(dst)
 
 
-def icon_bases():
+def data_dirs():
     home = os.path.expanduser("~")
-    data = os.environ.get("XDG_DATA_HOME", os.path.join(home, ".local", "share"))
-    dirs = [os.path.join(data, "icons"), os.path.join(home, ".icons")]
-    dirs += [os.path.join(d, "icons") for d in os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share").split(":") if d]
-    return list(dict.fromkeys(dirs))
+    dirs = [os.environ.get("XDG_DATA_HOME", os.path.join(home, ".local", "share"))]
+    dirs += [d for d in os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share").split(":") if d]
+    dirs += [os.path.join(home, ".local/share/flatpak/exports/share"), "/var/lib/flatpak/exports/share",
+             "/usr/local/share", "/usr/share"]
+    return list(dict.fromkeys(os.path.normpath(d) for d in dirs))
+
+
+def icon_bases():
+    bases = [os.path.join(os.path.expanduser("~"), ".icons")] + [os.path.join(d, "icons") for d in data_dirs()]
+    return [b for b in dict.fromkeys(bases) if os.path.isdir(b)]
+
+
+def installed_themes():
+    names = set()
+    for b in icon_bases():
+        for t in os.listdir(b):
+            if os.path.isfile(os.path.join(b, t, "index.theme")):
+                names.add(t)
+    return names
+
+
+def theme_index(theme):
+    for b in icon_bases():
+        idx = os.path.join(b, theme, "index.theme")
+        if os.path.isfile(idx):
+            cp = configparser.ConfigParser(interpolation=None, strict=False)
+            try:
+                cp.read(idx, encoding="utf-8")
+                return cp
+            except configparser.Error:
+                return None
+    return None
+
+
+def current_themes():
+    """The icon themes the desktop uses now (MATE, Cinnamon, GNOME, GTK settings), Evangelion excluded."""
+    found = []
+    for schema in ("org.mate.interface", "org.cinnamon.desktop.interface", "org.gnome.desktop.interface"):
+        try:
+            v = subprocess.run(["gsettings", "get", schema, "icon-theme"], capture_output=True, text=True,
+                               timeout=5).stdout.strip().strip("'")
+        except (OSError, subprocess.SubprocessError):
+            v = ""
+        if v:
+            found.append(v)
+    ini = os.path.join(os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config")), "gtk-3.0", "settings.ini")
+    if os.path.isfile(ini):
+        m = re.search(r"^\s*gtk-icon-theme-name\s*=\s*(\S+)", open(ini, errors="replace").read(), re.M)
+        if m:
+            found.append(m.group(1).strip("'\""))
+    return [t for t in dict.fromkeys(found) if t != "Evangelion"]
+
+
+def default_sources():
+    """Current themes and what they inherit, then Adwaita and hicolor, then every other installed theme, then pixmaps."""
+    order = []
+
+    def add(t, depth=0):
+        if t in order or t == "Evangelion" or depth > 10:
+            return
+        cp = theme_index(t)
+        if cp is None:
+            return
+        order.append(t)
+        for p in cp.get("Icon Theme", "Inherits", fallback="").split(","):
+            if p.strip():
+                add(p.strip(), depth + 1)
+    for t in current_themes() + ["Adwaita", "hicolor"]:
+        add(t)
+    for t in sorted(installed_themes()):
+        add(t)
+    return order + ["pixmaps"]
+
+
+SIZE_DIR = re.compile(r"^(\d+)(?:x\d+)?(?:@(\d+)x?)?$")
+ICON_EXT = {".svg": "svg", ".svgz": "svg", ".png": "png", ".xpm": "xpm"}
 
 
 def theme_files(theme):
-    """Yield (name, path, kind, size, ctx) for every non-symbolic icon of an installed theme."""
+    """Yield (name, path, kind, px, ctx, symbolic) for every icon file of an installed theme.
+
+    Walks the folders on disk, not only those index.theme lists, so icons in unlisted folders are found too."""
+    if theme == "pixmaps":
+        for d in [os.path.join(x, "pixmaps") for x in data_dirs()] + ["/var/lib/snapd/desktop/icons"]:
+            if os.path.isdir(d):
+                for f in sorted(os.listdir(d)):
+                    stem, ext = os.path.splitext(f)
+                    if ext in ICON_EXT and os.path.isfile(os.path.join(d, f)):
+                        yield stem, os.path.join(d, f), ICON_EXT[ext], 48, "apps", False
+        return
     for base in icon_bases():
         root = os.path.join(base, theme)
-        idx = os.path.join(root, "index.theme")
-        if not os.path.isfile(idx) or os.path.realpath(root) == os.path.realpath(OUT):
+        if not os.path.isfile(os.path.join(root, "index.theme")) or os.path.realpath(root) == os.path.realpath(OUT):
             continue
-        cp = configparser.ConfigParser(interpolation=None, strict=False)
-        try:
-            cp.read(idx, encoding="utf-8")
-            dirs = [d.strip() for d in cp.get("Icon Theme", "Directories", fallback="").split(",") if d.strip()]
-        except configparser.Error:
-            continue
-        for d in dirs:
-            sec = cp[d] if cp.has_section(d) else {}
-            if int(sec.get("Scale", "1") or 1) != 1 or not os.path.isdir(os.path.join(root, d)):
+        cp = theme_index(theme)
+        for dp, dns, fns in os.walk(root):
+            dns.sort()
+            rel = os.path.relpath(dp, root).replace(os.sep, "/")
+            parts = rel.split("/")
+            if rel == "." or "cursors" in parts:
                 continue
-            size = int(sec.get("Size", "48") or 48)
-            ctx = CTX_DIR.get(sec.get("Context", "").strip().lower()) or CTX_DIR.get(d.rstrip("/").split("/")[-1].lower(), "other")
-            for f in os.listdir(os.path.join(root, d)):
+            sec = cp[rel] if cp is not None and cp.has_section(rel) else {}
+            size, scale = 48, 1
+            for p in parts:
+                m = SIZE_DIR.match(p)
+                if m:
+                    size, scale = int(m.group(1)), int(m.group(2) or 1)
+            size = int(sec.get("Size", size) or size)
+            scale = int(sec.get("Scale", scale) or scale)
+            ctx = CTX_DIR.get(sec.get("Context", "").strip().lower())
+            for p in reversed(parts):
+                ctx = ctx or CTX_DIR.get(p.lower())
+            sym_dir = "symbolic" in rel
+            for f in fns:
                 stem, ext = os.path.splitext(f)
-                if ext not in (".svg", ".png") or "symbolic" in stem or "symbolic" in d:
-                    continue
-                path = os.path.join(root, d, f)
-                if os.path.isfile(path):
-                    yield stem, path, ext[1:], size, ctx
+                path = os.path.join(dp, f)
+                if ext in ICON_EXT and os.path.isfile(path):
+                    yield stem, path, ICON_EXT[ext], size * scale, ctx or "other", sym_dir or "symbolic" in stem
 
 
 def convert(sources, png=True):
@@ -1059,35 +1306,80 @@ def convert(sources, png=True):
     for dp, dns, fns in os.walk(OUT):
         dns[:] = [d for d in dns if d != CONVERTED]
         have.update(os.path.splitext(f)[0] for f in fns)
-    if png:
-        try:
-            import PIL  # noqa: F401
-        except ImportError:
-            print("Pillow is not installed: PNG-only icons are skipped (pip install pillow)", file=sys.stderr)
-            png = False
-    picked = {}
+    try:
+        import PIL  # noqa: F401
+        pillow = True
+    except ImportError:
+        pillow = False
+    cap = 256 if pillow else 128      # the built-in PNG decoder is slower: pick smaller sizes
+    picked, origin = {}, {}
     for theme in sources:
         best = {}
-        for name, path, kind, size, ctx in theme_files(theme):
-            if name in have or name in picked or (kind == "png" and not png):
+        for name, path, kind, px, ctx, sym in theme_files(theme):
+            if name in have or name in picked or (kind != "svg" and not png) or (sym and kind != "svg"):
                 continue
-            score = 10_000 if kind == "svg" else (size if size <= 256 else 256 - size / 1000)
+            score = 10_000 if kind == "svg" else (px if px <= cap else cap - px / 10_000) - (kind == "xpm")
             if name not in best or score > best[name][0]:
-                best[name] = (score, path, kind, size, ctx)
+                best[name] = (score, path, kind, px, ctx, sym)
         picked.update(best)
-    done = failed = 0
-    for name, (_, path, kind, size, ctx) in sorted(picked.items()):
-        sub = os.path.join(conv, "scalable" if kind == "svg" else str(size), ctx)
+        origin.update((n, theme) for n in best)
+    done, failed, per_theme = 0, [], {}
+    for name, (_, path, kind, px, ctx, sym) in sorted(picked.items()):
+        if sym:
+            sub, ext = os.path.join(conv, "symbolic", ctx), "svg"
+        elif kind == "svg":
+            sub, ext = os.path.join(conv, "scalable", ctx), "svg"
+        else:
+            sub, ext = os.path.join(conv, str(px), ctx), "png"
         os.makedirs(sub, exist_ok=True)
         try:
-            (convert_svg if kind == "svg" else convert_png)(path, os.path.join(sub, f"{name}.{kind}"))
+            dst = os.path.join(sub, f"{name}.{ext}")
+            if kind == "svg":
+                convert_svg(path, dst, remap_symbolic if sym else None)
+            else:
+                convert_raster(path, dst)
             done += 1
+            per_theme[origin[name]] = per_theme.get(origin[name], 0) + 1
         except Exception as e:  # a broken source icon must not stop the run
-            failed += 1
-            print(f"skipped {path}: {e}", file=sys.stderr)
+            failed.append(f"{path}: {e}")
     write_index()
-    print(f"converted {done} icons from {', '.join(sources)} → {os.path.normpath(conv)}"
-          + (f" ({failed} failed)" if failed else ""), file=sys.stderr)
+    print(f"converted {done} icons → {os.path.normpath(conv)}", file=sys.stderr)
+    print("  from " + ", ".join(f"{t} {n}" for t, n in per_theme.items()), file=sys.stderr)
+    if not pillow and png:
+        print("  Pillow is not installed: PNGs were converted with the slower built-in decoder", file=sys.stderr)
+    for f in failed[:10]:
+        print(f"  skipped {f}", file=sys.stderr)
+    if len(failed) > 10:
+        print(f"  … and {len(failed) - 10} more skipped", file=sys.stderr)
+    report(have | set(picked))
+
+
+def report(names):
+    """List app icons that still cannot come from this theme, so it is clear what escapes and why."""
+    absolute, missing = set(), set()
+    for d in [os.path.join(x, "applications") for x in data_dirs()] + ["/var/lib/snapd/desktop/applications"]:
+        if not os.path.isdir(d):
+            continue
+        for f in os.listdir(d):
+            if not f.endswith(".desktop"):
+                continue
+            try:
+                m = re.search(r"^Icon\s*=\s*(.+)$", open(os.path.join(d, f), errors="replace").read(), re.M)
+            except OSError:
+                continue
+            icon = m.group(1).strip() if m else ""
+            if not icon:
+                continue
+            if os.path.isabs(icon):
+                absolute.add(f"{f[:-8]} ({icon})")
+            elif re.sub(r"\.(png|svgz?|xpm)$", "", icon) not in names:
+                missing.add(icon)
+    if absolute:
+        print(f"  {len(absolute)} app(s) give their icon as a file path, which no icon theme can replace: "
+              + ", ".join(sorted(absolute)[:8]) + (" …" if len(absolute) > 8 else ""), file=sys.stderr)
+    if missing:
+        print(f"  {len(missing)} app icon name(s) are not installed in any icon theme: "
+              + ", ".join(sorted(missing)[:12]) + (" …" if len(missing) > 12 else ""), file=sys.stderr)
 
 
 # ---------------------------------------------------------------- index.theme
@@ -1106,11 +1398,11 @@ def write_index():
     for d in dirs:
         parts = d.split("/")
         ctx = CTX_NAME.get(parts[-1], "Other")
-        if parts[0] == CONVERTED and parts[1] != "scalable":
+        if parts[0] == CONVERTED and parts[1] not in ("scalable", "symbolic"):
             sz = int(parts[1])
             out += [f"[{d}]", f"Size={sz}", "MinSize=8", "MaxSize=512", f"Context={ctx}", "Type=Scalable", ""]
             continue
-        sz = 16 if parts[0] == "symbolic" else 64
+        sz = 16 if "symbolic" in parts[:2] else 64
         out += [f"[{d}]", f"Size={sz}", "MinSize=8", "MaxSize=512", f"Context={ctx}", "Type=Scalable", ""]
     with open(os.path.join(OUT, "index.theme"), "w") as f:
         f.write("\n".join(out))
@@ -1121,12 +1413,14 @@ if __name__ == "__main__":
     ap.add_argument("out", nargs="?", default=DEFAULT_OUT, help="icon theme directory (default: icons/Evangelion)")
     ap.add_argument("--convert", action="store_true", help="recolour icons from installed themes into OUT/converted")
     ap.add_argument("--source", action="append", metavar="THEME",
-                    help="icon theme to convert from, in priority order (default: Adwaita, hicolor)")
+                    help="icon theme to convert from, in priority order; 'pixmaps' means /usr/share/pixmaps "
+                         "(default: the current icon theme and what it inherits, Adwaita, hicolor, every other "
+                         "installed theme, then pixmaps)")
     ap.add_argument("--no-png", action="store_true", help="convert SVG icons only")
     args = ap.parse_args()
     OUT = os.path.abspath(args.out)
     if args.convert:
-        convert(args.source or ["Adwaita", "hicolor"], png=not args.no_png)
+        convert(args.source or default_sources(), png=not args.no_png)
         sys.exit(0)
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
