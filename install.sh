@@ -2,7 +2,7 @@
 # Evangelion theme installer — GTK 3/4, MATE, Cinnamon, GNOME Shell, Marco/Metacity/Muffin
 #   ./install.sh            install for the current user (~/.themes)
 #   ./install.sh --system   install to /usr/share/themes and /usr/share/icons (needs sudo)
-#   ./install.sh --fonts    also download the fonts (Barlow Condensed, League Gothic,
+#   ./install.sh --fonts    also download the fonts (Inter, Shippori Mincho, Michroma,
 #                           Share Tech Mono) from Google Fonts into ~/.local/share/fonts
 #   ./install.sh --apply    also switch MATE/Cinnamon/GNOME to the theme and icons via gsettings
 #   ./install.sh --no-icons skip the Evangelion icon theme
@@ -69,9 +69,9 @@ echo "installed GTK 4 / libadwaita styles → $GTK4_CFG"
 if [[ $FONTS == 1 ]]; then
   FD="$HOME/.local/share/fonts/evangelion"; mkdir -p "$FD"
   base=https://raw.githubusercontent.com/google/fonts/main/ofl
-  for f in barlowcondensed/BarlowCondensed-Regular.ttf barlowcondensed/BarlowCondensed-Medium.ttf \
-           barlowcondensed/BarlowCondensed-SemiBold.ttf barlowcondensed/BarlowCondensed-Bold.ttf \
-           leaguegothic/LeagueGothic%5Bwdth%5D.ttf sharetechmono/ShareTechMono-Regular.ttf; do
+  for f in inter/Inter%5Bopsz,wght%5D.ttf inter/Inter-Italic%5Bopsz,wght%5D.ttf \
+           shipporimincho/ShipporiMincho-ExtraBold.ttf michroma/Michroma-Regular.ttf \
+           sharetechmono/ShareTechMono-Regular.ttf; do
     out="$FD/$(basename "${f//%5B/[}" | sed 's/%5D/]/')"
     curl -fsSL "$base/$f" -o "$out" && echo "font: $(basename "$out")" || echo "could not fetch $f" >&2
   done

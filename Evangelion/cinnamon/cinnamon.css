@@ -5,7 +5,7 @@
  * ========================================================================== */
 
 stage {
-  font-family: "Barlow Condensed", "Roboto Condensed", "Cantarell", sans-serif;
+  font-family: "Inter", "Helvetica Neue", Helvetica, "Liberation Sans", "Cantarell", sans-serif;
   font-size: 10.5pt;
   color: #f4e8dc;
 }
@@ -139,7 +139,7 @@ StEntry StLabel.hint-text { color: rgba(244, 232, 220, 0.32); }
   border-radius: 0;
   background-color: rgba(6, 4, 5, 0.96);
   color: #f08724;
-  font-family: "Share Tech Mono", monospace;
+  font-family: "Inter", "Helvetica Neue", Helvetica, "Liberation Sans", sans-serif;
   font-size: 9pt;
   text-align: center;
   box-shadow: 0 0 10px rgba(240, 135, 36, 0.3);
@@ -188,7 +188,7 @@ StEntry StLabel.hint-text { color: rgba(244, 232, 220, 0.32); }
 }
 .popup-alternating-menu-item:alternate { font-weight: bold; }
 .popup-device-menu-item { spacing: .5em; }
-.popup-subtitle-menu-item { font-weight: bold; color: #f08724; font-family: "Share Tech Mono", monospace; letter-spacing: 2px; }
+.popup-subtitle-menu-item { font-weight: bold; color: #f08724; font-family: "Michroma", "Share Tech Mono", monospace; letter-spacing: 2px; }
 .popup-menu-ornament { width: 1.2em; }
 .popup-combo-menu {
   background-color: #0b0607;
@@ -367,7 +367,7 @@ StEntry StLabel.hint-text { color: rgba(244, 232, 220, 0.32); }
   padding: .4em 1.75em .8em 1.75em;
   font-family: "Share Tech Mono", monospace;
 }
-.calendar-month-label { color: #f08724; font-weight: bold; padding: 8px 0; letter-spacing: 3px; }
+.calendar-month-label { color: #f08724; font-family: "Shippori Mincho", "Noto Serif JP", Georgia, serif; font-weight: 800; padding: 8px 0; letter-spacing: 3px; }
 .calendar-change-month-back, .calendar-change-month-forward { width: 16px; height: 16px; border-radius: 0; }
 .calendar-change-month-back:hover, .calendar-change-month-forward:hover { background-color: rgba(240, 135, 36, 0.14); }
 .calendar-day-base { font-size: 9pt; text-align: center; width: 2.4em; height: 2.4em; padding: 0; border-radius: 0; }
@@ -476,10 +476,10 @@ StEntry StLabel.hint-text { color: rgba(244, 232, 220, 0.32); }
 }
 .modal-dialog-button-box .modal-dialog-button { margin: 0 4px; }
 .confirm-dialog-title, .headline, .end-session-dialog-subject, .run-dialog-label {
-  font-family: "League Gothic", "Barlow Condensed", sans-serif;
+  font-family: "Shippori Mincho", "Noto Serif JP", Georgia, serif;
   font-size: 18pt;
-  font-weight: normal;
-  letter-spacing: 3px;
+  font-weight: 800;
+  letter-spacing: 2px;
   color: #f08724;
   text-shadow: 0 0 8px rgba(240, 135, 36, 0.45);
 }
@@ -520,16 +520,16 @@ StEntry StLabel.hint-text { color: rgba(244, 232, 220, 0.32); }
   -barlevel-overdrive-separator-width: 2px;
 }
 .osd-window .level-bar { border-radius: 0; background-color: #f08724; }
-.osd-window StLabel { font-family: "Share Tech Mono", monospace; letter-spacing: 2px; }
+.osd-window StLabel { font-family: "Michroma", "Share Tech Mono", monospace; letter-spacing: 2px; }
 
 .workspace-osd {
   padding: 8px 24px;
   border: 1px solid #f08724;
   background-color: rgba(6, 4, 5, 0.94);
   color: #f08724;
-  font-family: "League Gothic", "Barlow Condensed", sans-serif;
+  font-family: "Shippori Mincho", "Noto Serif JP", Georgia, serif;
   font-size: 36pt;
-  letter-spacing: 4px;
+  letter-spacing: 2px;
   text-shadow: 0 0 12px rgba(240, 135, 36, 0.6);
 }
 .info-osd {
@@ -537,7 +537,7 @@ StEntry StLabel.hint-text { color: rgba(244, 232, 220, 0.32); }
   border: 1px solid #f08724;
   background-color: rgba(6, 4, 5, 0.94);
   color: #f08724;
-  font-family: "Share Tech Mono", monospace;
+  font-family: "Michroma", "Share Tech Mono", monospace;
 }
 
 #altTabPopup, .switcher-list {

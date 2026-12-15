@@ -6,7 +6,7 @@
 @import url("resource:///org/gnome/shell/theme/gnome-shell.css");
 
 stage {
-  font-family: "Barlow Condensed", "Roboto Condensed", "Cantarell", sans-serif;
+  font-family: "Inter", "Helvetica Neue", Helvetica, "Liberation Sans", "Cantarell", sans-serif;
   color: #f4e8dc;
 }
 
@@ -203,8 +203,9 @@ StEntry StLabel.hint-text { color: rgba(244, 232, 220, 0.32); }
 }
 .datemenu-today-button .date-label, .calendar-month-label {
   color: #f08724;
-  font-family: "League Gothic", "Barlow Condensed", sans-serif;
-  letter-spacing: 3px;
+  font-family: "Shippori Mincho", "Noto Serif JP", Georgia, serif;
+  font-weight: 800;
+  letter-spacing: 1px;
 }
 .calendar { background-color: #0b0607; box-shadow: inset 0 0 0 1px rgba(240, 135, 36, 0.24); }
 .calendar-day, .calendar-day-heading, .calendar-week-number { font-family: "Share Tech Mono", monospace; }
@@ -258,8 +259,9 @@ StEntry StLabel.hint-text { color: rgba(244, 232, 220, 0.32); }
 .modal-dialog-button-box { border-radius: 0; background-color: #060405; border-top: 1px solid rgba(240, 135, 36, 0.24); }
 .modal-dialog .message-dialog-title, .headline {
   color: #f08724;
-  font-family: "League Gothic", "Barlow Condensed", sans-serif;
-  letter-spacing: 3px;
+  font-family: "Shippori Mincho", "Noto Serif JP", Georgia, serif;
+  font-weight: 800;
+  letter-spacing: 1px;
 }
 
 .tile-preview { border-radius: 0; border: 1px solid #f08724; background-color: rgba(240, 135, 36, 0.12); }
@@ -270,18 +272,18 @@ StEntry StLabel.hint-text { color: rgba(244, 232, 220, 0.32); }
   border: 1px solid #f08724;
   background-color: rgba(6, 4, 5, 0.96);
   color: #f08724;
-  font-family: "Share Tech Mono", monospace;
+  font-family: "Inter", "Helvetica Neue", Helvetica, "Liberation Sans", sans-serif;
   box-shadow: 0 0 10px rgba(240, 135, 36, 0.3);
 }
 
 /* ---------- lock / login ---------- */
 .unlock-dialog-clock-time {
-  font-family: "League Gothic", "Barlow Condensed", sans-serif;
+  font-family: "Shippori Mincho", "Noto Serif JP", Georgia, serif;
   color: #f08724;
-  letter-spacing: 6px;
+  letter-spacing: 3px;
   text-shadow: 0 0 18px rgba(240, 135, 36, 0.6);
 }
-.unlock-dialog-clock-date { font-family: "Share Tech Mono", monospace; color: #f4e8dc; letter-spacing: 3px; }
+.unlock-dialog-clock-date { font-family: "Michroma", "Share Tech Mono", monospace; color: #f4e8dc; letter-spacing: 3px; }
 .login-dialog-prompt-entry, .unlock-dialog StEntry { border-radius: 0; }
 .login-dialog-user-list-item { border-radius: 0; }
 .login-dialog-user-list-item:selected, .login-dialog-user-list-item:focus { background-color: rgba(240, 135, 36, 0.2); }

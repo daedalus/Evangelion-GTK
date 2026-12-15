@@ -4,7 +4,7 @@
  * (ff.bio/ui/evangelion): amber terminal on near-black, vermilion alerts.
  * Layered on _base.css (Adwaita-dark recolored by build/recolor.py) so every
  * widget has a sane base, then re-skinned: square corners, amber hairlines,
- * condensed telop type, mono readouts, halation glow on focus/active.
+ * Mincho telop type, mono readouts, halation glow on focus/active.
  * ========================================================================== */
 
 @import url("_base.css");
@@ -75,8 +75,8 @@
 window, .background {
   background-color: @eu_bg;
   color: @eu_ink;
-  font-family: "Barlow Condensed", "Barlow Semi Condensed", "Roboto Condensed",
-               "Archivo Narrow", "Liberation Sans Narrow", "Cantarell", sans-serif;
+  font-family: "Inter", "Helvetica Neue", Helvetica, "Liberation Sans",
+               "Cantarell", sans-serif;
 }
 
 *:disabled { color: @eu_dim; }
@@ -146,16 +146,16 @@ decoration:backdrop {
 window.csd, window.csd > .titlebar { border-radius: 0; }
 
 headerbar .title, .titlebar .title {
-  font-family: "League Gothic", "Barlow Condensed", "Oswald", sans-serif;
+  font-family: "Shippori Mincho", "Noto Serif JP", Georgia, serif;
   font-size: 15pt;
-  font-weight: 400;
-  letter-spacing: 3px;
+  font-weight: 800;
+  letter-spacing: 1px;
   color: @eu_accent;
   text-shadow: 0 0 8px alpha(@eu_accent, 0.45);
 }
 headerbar .title:backdrop { color: @eu_muted; text-shadow: none; }
 headerbar .subtitle, .titlebar .subtitle {
-  font-family: "Share Tech Mono", monospace;
+  font-family: "Michroma", "Share Tech Mono", monospace;
   font-size: 8pt;
   letter-spacing: 2px;
   color: @eu_muted;
@@ -410,7 +410,7 @@ progressbar progress {
                       transparent 0px, transparent 6px,
                       rgba(6, 4, 5, 0.85) 6px, rgba(6, 4, 5, 0.85) 8px);
 }
-progressbar text { font-family: "Share Tech Mono", monospace; color: @eu_accent; }
+progressbar text { font-family: "Michroma", "Share Tech Mono", monospace; color: @eu_accent; }
 
 levelbar block {
   border: none;
@@ -519,7 +519,7 @@ frame > border, .frame {
   border-radius: 0;
   box-shadow: none;
 }
-frame > label { color: @eu_accent; font-family: "Share Tech Mono", monospace; letter-spacing: 2px; }
+frame > label { color: @eu_accent; font-family: "Michroma", "Share Tech Mono", monospace; letter-spacing: 2px; }
 scrolledwindow viewport.frame { border: none; }
 separator { background-color: @eu_border_soft; min-width: 1px; min-height: 1px; }
 paned > separator { background-color: @eu_border_soft; background-image: none; }
@@ -616,7 +616,7 @@ tooltip, tooltip.background, .tooltip {
   background-image: none;
   box-shadow: 0 0 12px rgba(240, 135, 36, 0.3);
   color: @eu_accent;
-  font-family: "Share Tech Mono", monospace;
+  font-family: "Inter", "Helvetica Neue", Helvetica, "Liberation Sans", sans-serif;
   text-shadow: none;
 }
 tooltip * { color: @eu_accent; padding: 0; }
@@ -635,7 +635,7 @@ messagedialog .dialog-action-area button, messagedialog .dialog-action-box butto
   padding: 8px 14px;
 }
 .dialog-action-box { border-top: 1px solid @eu_border_soft; }
-messagedialog .title { font-family: "League Gothic", "Barlow Condensed", sans-serif; letter-spacing: 2px; color: @eu_accent; }
+messagedialog .title { font-family: "Shippori Mincho", "Noto Serif JP", Georgia, serif; font-weight: 800; letter-spacing: 1px; color: @eu_accent; }
 
 /* "WARNING" banners app devs might use */
 .error,   label.error   { color: @eu_alert; }

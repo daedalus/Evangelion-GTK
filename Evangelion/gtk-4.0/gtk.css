@@ -74,7 +74,7 @@
 }
 
 window, .background {
-  font-family: "Barlow Condensed", "Barlow Semi Condensed", "Roboto Condensed", "Cantarell", sans-serif;
+  font-family: "Inter", "Helvetica Neue", Helvetica, "Liberation Sans", "Cantarell", sans-serif;
 }
 window.csd, window.csd > .titlebar, window.background.csd { border-radius: 0; }
 window.csd {
@@ -99,16 +99,21 @@ button, tab, viewswitcher button label, .heading, stackswitcher button {
   font-weight: 600;
 }
 headerbar .title, windowtitle .title, .title-1, .title-2, .title-3 {
-  font-family: "League Gothic", "Barlow Condensed", "Oswald", sans-serif;
-  font-weight: 400;
-  letter-spacing: 3px;
+  font-family: "Shippori Mincho", "Noto Serif JP", Georgia, serif;
+  font-weight: 800;
+  letter-spacing: 1px;
   text-transform: uppercase;
   color: #f08724;
   text-shadow: 0 0 8px rgba(240, 135, 36, 0.45);
 }
-headerbar .subtitle, windowtitle .subtitle, .caption, .monospace, .numeric,
-spinbutton text, levelbar, scale value, tooltip, .dim-label.caption {
+headerbar .subtitle, windowtitle .subtitle {
+  font-family: "Michroma", "Share Tech Mono", monospace;
+}
+.caption, .monospace, .numeric, spinbutton text, levelbar, scale value, .dim-label.caption {
   font-family: "Share Tech Mono", "JetBrains Mono", "DejaVu Sans Mono", monospace;
+}
+tooltip {
+  font-family: "Inter", "Helvetica Neue", Helvetica, "Liberation Sans", sans-serif;
 }
 windowtitle .subtitle { letter-spacing: 2px; text-transform: uppercase; }
 
@@ -217,7 +222,7 @@ row:selected, .navigation-sidebar > row:selected {
 }
 .navigation-sidebar > row { margin: 0; }
 preferencesgroup > box > label.heading, .heading.dim-label {
-  font-family: "Share Tech Mono", monospace;
+  font-family: "Michroma", "Share Tech Mono", monospace;
   letter-spacing: 2px;
   text-transform: uppercase;
   color: #f08724;

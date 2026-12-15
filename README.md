@@ -4,7 +4,8 @@ An amber-on-black terminal theme for MATE, Cinnamon and GNOME, with a matching i
 
 > **Source:** this theme is based on the [Evangelion UI kit](https://www.ff.bio/ui/evangelion) by
 > [ff.bio](https://www.ff.bio). The colors are its **Original** theme tokens, taken from the kit's
-> [theming docs](https://www.ff.bio/ui/evangelion/docs/theming), and the fonts follow its choices.
+> [theming docs](https://www.ff.bio/ui/evangelion/docs/theming); the type follows the franchise's
+> typographic identity as documented on [Fonts in Use](https://fontsinuse.com/uses/28760/neon-genesis-evangelion).
 
 | token | value | used for |
 |---|---|---|
@@ -24,6 +25,22 @@ and square radio buttons.
 
 The screenshot above is MATE 1.26 with Marco, mate-panel and the GTK 3 widget factory. Without the
 optional fonts installed, it uses fallback fonts.
+
+## Typography
+
+The fonts mirror the Evangelion type system described in
+[Fonts in Use](https://fontsinuse.com/uses/28760/neon-genesis-evangelion), using open-licensed
+equivalents:
+
+| role | in Evangelion | in this theme |
+|---|---|---|
+| interface, menus, body text | Helvetica / Neue Helvetica | **Inter** |
+| window titles, dialogs, clocks | Matisse EB | **Shippori Mincho** (ExtraBold) |
+| HUD labels, OSD, signage | Eurostile | **Michroma** |
+| terminal, code, data readouts | monospace | **Share Tech Mono** |
+
+All four are under the SIL Open Font License and are only downloaded when you run
+`./install.sh --fonts`. Without them the theme falls back to your system fonts.
 
 ## What's included
 
@@ -112,9 +129,9 @@ The second command redraws `icons-preview.png` and needs Playwright.
 ./install.sh --fonts --apply
 ```
 
-* `--fonts` downloads Barlow Condensed, League Gothic and Share Tech Mono (all OFL) from the google/fonts
-  repository into `~/.local/share/fonts/evangelion`. Without these fonts the theme falls back to your
-  system fonts. It still works, but it looks less like the kit.
+* `--fonts` downloads Inter, Shippori Mincho, Michroma and Share Tech Mono (all OFL) from the
+  google/fonts repository into `~/.local/share/fonts/evangelion`. Without these fonts the theme falls
+  back to your system fonts. It still works, but it looks less like the source material.
 * `--apply` sets the theme and the icon theme with `gsettings` for MATE, Cinnamon and/or GNOME.
 * `--system` installs to `/usr/share/themes` and `/usr/share/icons` instead of `~/.themes` and
   `~/.local/share/icons`.
@@ -149,10 +166,12 @@ All hand-written styling is in `gtk-3.0/gtk.css`, which is the file to edit.
 ## Credits
 
 * **Design source:** [Evangelion UI](https://www.ff.bio/ui/evangelion) by [ff.bio](https://www.ff.bio).
-  The palette and type choices come from that kit. This theme is an independent port and is not
-  affiliated with ff.bio or with the *Neon Genesis Evangelion* franchise.
-* Fonts: Barlow Condensed, League Gothic and Share Tech Mono (SIL Open Font License). They are
+  The palette comes from that kit. This theme is an independent port and is not affiliated with
+  ff.bio or with the *Neon Genesis Evangelion* franchise.
+* Fonts: Inter, Shippori Mincho, Michroma and Share Tech Mono (SIL Open Font License). They are
   downloaded on request and not bundled.
+* Typography reference: [“Neon Genesis Evangelion” on Fonts in Use](https://fontsinuse.com/uses/28760/neon-genesis-evangelion)
+  by Peiran Tan.
 
 ## License
 
