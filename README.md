@@ -1,5 +1,7 @@
 # Evangelion — GTK / MATE / Cinnamon / GNOME theme
 
+I, Darío Clavijo can only take credit for prompting several LLMs to make this piece of work.
+
 An amber-on-black terminal theme for MATE, Cinnamon and GNOME, with a matching icon theme.
 
 > **Source:** this theme is based on the [Evangelion UI kit](https://www.ff.bio/ui/evangelion) by
